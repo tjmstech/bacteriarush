@@ -55,6 +55,16 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 #nick::placeholder{color:#4f7f8c}
 .links{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:14px}
 .mrow{display:flex;gap:8px;margin-top:14px}
+.panel.mecard{display:flex;align-items:center;gap:8px;margin-top:18px;padding:16px 10px 10px;text-align:left}
+.mecard canvas{position:static;width:120px;height:100px;flex:none;background:radial-gradient(ellipse at 50% 55%,#f6e7a6,#dcbf6c 70%,#b99a4a);border:3px solid #0b1f2a;border-radius:50%;box-shadow:0 0 0 3px #7fc8d8}
+.meinfo{flex:1;min-width:0}
+.menm{font-size:16px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.menm b{color:#c6ff6b;font-weight:400}
+.mest{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8fd8c8;line-height:1.75;border-bottom:1px dashed #1f4a5a}
+.mest span{white-space:nowrap}.mest b{font-weight:400;font-size:14px;color:#fff;white-space:nowrap}.mest .coin{font-size:11px}
+.melog{display:inline-block;margin-top:4px;font-size:11px;color:#8fd8c8;text-decoration:none;border-bottom:1px solid #2c6a7c}
+.nlabel:empty{display:none}
+@media (max-height:740px){#menu .sub{display:none}#menu .tag{margin:6px 0 4px}#menu .note{display:none}}
+@media (max-height:620px){.panel.mecard{margin-top:14px;padding:14px 8px 8px}.mecard canvas{width:96px;height:80px}.mest{line-height:1.5}.menm{font-size:14px}#menu .big{margin:10px 0 6px}#menu .labbtn{margin-top:8px}#menu .mrow{margin-top:8px}}
 .mb.labbtn{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;background:#3a2a5a;box-shadow:inset -4px -4px 0 #24183a,inset 4px 4px 0 #5a4a8a,0 4px 0 #0b1f2a}
 .coin{display:inline-flex;align-items:center;gap:4px;font-weight:400;color:#ffd23f;font-family:'Press Start 2P',monospace;font-size:12px}
 .coin::before{content:'';width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd23f 45%,#c98a12);box-shadow:0 0 0 2px #0b1f2a}
@@ -124,6 +134,17 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
   <div class="tag px">E.COLI SURVIVAL</div>
   <div class="sub">경쟁 미생물의 공격을 피해 살아남으며<br>설탕을 먹고 계속 분열하세요</div>
   <div class="ubox" id="uBox"><div class="nlabel" id="nLabel">로그인하고 시작하세요</div><div class="ulinks" id="uLinks" style="display:none"><a href="#" id="logoutBtn">로그아웃</a></div></div>
+  <div class="panel mecard" id="meCard" style="display:none"><div class="ptab">나의 연구소</div>
+    <canvas id="meCv" width="240" height="200"></canvas>
+    <div class="meinfo">
+      <div class="menm"><b id="meId"></b> <span id="meNm"></span></div>
+      <div class="mest"><span>최고 점수</span><b id="meBest">-</b></div>
+      <div class="mest"><span>전교 순위</span><b id="meRank">-</b></div>
+      <div class="mest"><span>보유 골드</span><b class="coin" id="meGold">0</b></div>
+      <div class="mest"><span>강화</span><b id="meLv">Lv.0</b></div>
+      <a href="#" class="melog" id="logoutBtn2">로그아웃</a>
+    </div>
+  </div>
   <button class="big" id="startBtn">시작하기</button>
   <div class="ctlsel"><span>조작</span><button data-m="analog">조이스틱</button><button data-m="dir8">8방향</button></div>
   <div class="note" id="ctlNote"></div>
@@ -785,11 +806,12 @@ function rosterName(ros,raw){if(!ros||typeof ros!=='object')return null;const ks
   return ks.find(k=>k===raw)||ks.find(k=>k.toLowerCase()===raw.toLowerCase())||ks[0]||null;}
 function renderUser(){
   const L=$('nLabel');
-  if(!DB){L.textContent='미리보기: 로그인 없이 해 볼 수 있어요';L.className='nlabel';$('uLinks').style.display='none';$('gateBtn').style.display='none';return;}
-  if(ME&&ME.nm){L.innerHTML=`<b>${ME.id}</b> ${ME.nm} 님, 반가워요!`;L.className='nlabel me';$('uLinks').style.display='block';}
+  if(!DB){L.textContent='';L.className='nlabel';$('uLinks').style.display='none';$('gateBtn').style.display='none';$('meId').textContent='미리보기';$('meNm').textContent='';$('logoutBtn2').style.display='none';$('meCard').style.display='flex';drawGoldUI();meStats();return;}
+  if(ME&&ME.nm){L.textContent='';L.className='nlabel';$('uLinks').style.display='none';$('meId').textContent=ME.id;$('meNm').textContent=ME.nm;}
   else{L.textContent='로그인하고 시작하세요';L.className='nlabel';$('uLinks').style.display='none';}
   $('gateBtn').style.display=ME&&GATE_ADMINS.includes(ME.id)?'block':'none';
   $('startBtn').textContent=ME&&ME.nm?'시작하기':'로그인';
+  $('meCard').style.display=ME&&ME.nm?'flex':'none';if(ME&&ME.nm)meStats();
   drawGoldUI();
   WHO=ME&&ME.nm?{sid:ME.id,nm:ME.nm}:null;
 }
@@ -885,7 +907,44 @@ async function startGame(){
   }
   renderUser();start();
 }
-function showBest(){$('bestLine').textContent=best?`내 최고 점수: ${best.toLocaleString()}점`:'';}
+function showBest(){$('bestLine').textContent='';meStats();}
+/* ---------- 나의 연구소 카드 ----------
+   최고 점수·전교 순위: 랭킹 상위 300개 기록에서 찾아요(테스트 계정 000반은 순위에서 빼요). 미리보기에선 이 기기의 최고 점수.
+   대장균 그림: 강화 레벨에 따라 모습이 바뀌어요
+     편모 강화 → 꼬리(편모) 개수·길이 / 포도당 흡수 → 둘레의 파란 흡수 빛 / 아이템 강화·감지 → 반짝이 수
+     인슐린 판매 → 주위를 도는 골드 / 인슐린 품질 → 몸 색(초록 → 청록 → 금빛 테두리) */
+let meAt=0;
+async function meStats(force){
+  if(!DB){$('meBest').textContent=best?best.toLocaleString()+'점':'-';$('meRank').textContent='-';return;}
+  if(!ME)return;if(!force&&Date.now()-meAt<15000)return;meAt=Date.now();
+  try{const r=await fetch(NS+'/scores.json?orderBy=%22score%22&limitToLast=300');const d=(r.ok&&await r.json())||{};
+    const bestBy={};Object.values(d).forEach(x=>{if(!x||typeof x.score!=='number'||!x.sid||String(x.sid).startsWith('000'))return;if(!(bestBy[x.sid]>=x.score))bestBy[x.sid]=x.score;});
+    let mine=null;Object.values(d).forEach(x=>{if(x&&x.sid===ME.id&&(mine===null||x.score>mine))mine=x.score;});
+    $('meBest').textContent=mine!=null?mine.toLocaleString()+'점':'-';
+    const mb=bestBy[ME.id];$('meRank').textContent=mb!=null?(1+Object.values(bestBy).filter(v=>v>mb).length)+'위':(ME.id.startsWith('000')?'(테스트)':'-');
+  }catch(e){}
+}
+function drawMeCard(t){
+  const c=$('meCv');if(!c||c.offsetParent===null)return;const g=c.getContext('2d'),W=c.width,H=c.height,L=k=>(ECO&&ECO.lv[k])||0;
+  g.clearRect(0,0,W,H);g.save();g.translate(W/2,H/2+6);g.scale(1.45,1.45);
+  const gr=L('grab');if(gr){const R=36+gr*8+Math.sin(t*2)*2,q=g.createRadialGradient(0,0,10,0,0,R);q.addColorStop(0,'rgba(127,212,255,.35)');q.addColorStop(1,'rgba(127,212,255,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,R,0,6.283);g.fill();
+    g.strokeStyle='rgba(127,212,255,.5)';g.lineWidth=2;g.setLineDash([4,6]);g.lineDashOffset=-t*20;g.beginPath();g.arc(0,0,R-4,0,6.283);g.stroke();g.setLineDash([]);}
+  const ec=L('econ');for(let i=0;i<ec;i++){const a=t*1.4+i*6.283/Math.max(1,ec),x=Math.cos(a)*56,y=Math.sin(a)*22-4;g.fillStyle='#0b1f2a';g.beginPath();g.arc(x,y,6.5,0,6.283);g.fill();g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,5,0,6.283);g.fill();g.fillStyle='#fff3b0';g.fillRect(x-2,y-3,2,2);}
+  const sp=L('spd'),nf=1+Math.ceil(sp/2),fl=20+sp*6,s=2.6,bob=Math.sin(t*3)*2;g.translate(0,bob);g.rotate(Math.sin(t*1.3)*.08);
+  for(let j=0;j<nf;j++){const oy=(j-(nf-1)/2)*7;g.strokeStyle='#0b2a20';g.lineWidth=2.4;g.beginPath();g.moveTo(-11*s,oy);for(let i=1;i<=10;i++)g.lineTo(-11*s-i*fl/10*1.6,oy+Math.sin(t*(10+sp*2)+i*.9+j)*3.2);g.stroke();}
+  if(sp>=3){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;for(let i=0;i<sp-1;i++){const y=-14+i*9,x=-40-((t*90+i*30)%40);g.beginPath();g.moveTo(x,y);g.lineTo(x-14,y);g.stroke();}}
+  const sc=L('score'),body=['#7fe36b','#6be3a0','#5fe0c8','#7fd8ff','#ffe066','#ffd23f'][sc],edge=sc>=4?'#a8730a':'#0b2a20';
+  if(sc>=3){g.fillStyle=`rgba(255,226,120,${.25+.15*Math.sin(t*4)})`;g.beginPath();g.ellipse(0,0,13*s,9*s,0,0,6.283);g.fill();}
+  const rr2=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill();};
+  g.fillStyle=edge;rr2(-11*s,-6*s,22*s,12*s,6*s);g.fillStyle=body;rr2(-9.2*s,-4.3*s,18.4*s,8.6*s,4.3*s);
+  g.fillStyle='rgba(255,255,255,.55)';rr2(-6*s,-3.2*s,7*s,1.8*s,.9*s);
+  g.fillStyle='#0b2a20';g.beginPath();g.arc(4.5*s,-1*s,1.6,0,6.283);g.arc(7*s,-1*s,1.6,0,6.283);g.fill();
+  g.strokeStyle='#0b2a20';g.lineWidth=1.5;g.beginPath();g.arc(5.8*s,.6*s,3,.2,Math.PI-.2);g.stroke();
+  g.restore();
+  const n=L('dur')+L('freq');for(let i=0;i<n;i++){const a=i*2.4+t*.7,x=W/2+Math.cos(a)*(70+(i%3)*8),y=H/2+Math.sin(a*1.3)*(55-(i%2)*10),k=(Math.sin(t*5+i)+1)/2;
+    g.fillStyle=`rgba(255,255,255,${.4+.6*k})`;const q=2+k*2;g.fillRect(x-q/2,y-q*1.6,q,q*3.2);g.fillRect(x-q*1.6,y-q/2,q*3.2,q);}
+}
+(function meLoop(){requestAnimationFrame(meLoop);if(state==='menu'&&$('menu').classList.contains('show'))drawMeCard(performance.now()/1000);})();
 function overRank(){ // 결과 화면: 기록 정리 + 랭킹 등록 버튼
   const sc=Math.floor(score);
   lastRes={name:WHO?WHO.sid+WHO.nm:'',sid:WHO?WHO.sid:'',nm:WHO?WHO.nm:'',score:sc,gen,time:Math.round(time),
@@ -904,7 +963,7 @@ $('rankBtn').onclick=async()=>{
     const tk=await token();
     const r=await fetch(NS+'/scores/'+id+'.json?auth='+encodeURIComponent(tk),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({at:{'.sv':'timestamp'},run:id,cls:clsOf(lastRes.sid)},lastRes))});
     if(!r.ok)throw new Error(r.status);
-    b.textContent='등록 완료!';$('rankMsg').textContent=lastRes.name+' · '+lastRes.score.toLocaleString()+'점이 랭킹에 올라갔어요.';lastRes=null;
+    b.textContent='등록 완료!';$('rankMsg').textContent=lastRes.name+' · '+lastRes.score.toLocaleString()+'점이 랭킹에 올라갔어요.';lastRes=null;meAt=0;
   }catch(e){b.disabled=false;b.textContent='랭킹 등록';$('rankMsg').textContent='등록에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';}
 };
 if(!DB){$('rankLink1').style.display='none';$('rankLink2').style.display='none';}
@@ -920,7 +979,7 @@ async function loadEco(){
   ecoErr='';try{let e=await dbGet('/ecoli/players/'+ME.id);if(!e){e=ECO0();await dbWrite('PUT','/ecoli/players/'+ME.id,e);}ECO=ecoFix(e);}catch(err){ECO=null;ecoErr=String(err&&err.message||err);}
   drawGoldUI();
 }
-function drawGoldUI(){const g=ECO?ECO.gold:0;$('mGold').textContent=g.toLocaleString();$('lGold').textContent=g.toLocaleString();$('labBtn').style.display=(!DB||ME)?'flex':'none';}
+function drawGoldUI(){const g=ECO?ECO.gold:0;$('mGold').textContent=g.toLocaleString();$('lGold').textContent=g.toLocaleString();$('meGold').textContent=g.toLocaleString();$('meLv').textContent='Lv.'+SK.reduce((a,s)=>a+((ECO&&ECO.lv[s.k])||0),0)+' / '+SK.length*5;$('labBtn').style.display=(!DB||ME)?'flex':'none';}
 /* 판이 끝날 때 받는 골드: 분열은 구간마다 덜 붙어요(1~30번 12, 31~60번 6, 61번부터 3) + 흑설탕 40 + 아메바 격퇴 15 + 10초마다 2, 마지막에 × 인슐린 판매.
    기본 골드는 없어요(시작하자마자 죽기를 반복해도 골드가 쌓이지 않게). */
 function goldOf(){const g1=Math.min(gen,30),g2=Math.max(0,Math.min(gen,60)-30),g3=Math.max(0,gen-60);
@@ -985,7 +1044,7 @@ $('gateBtn').onclick=openGateScr;$('gateClose').onclick=()=>$('gateScr').classLi
 $('gAllOff').onclick=()=>{const b=$('gAllOff');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 모두 잠글까요?';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 잠그기';},3000);return;}
   delete b.dataset.arm;b.textContent='모두 잠그기';const on=Object.keys(GATE).filter(k=>GATE[k]===true);if(on.length)gateSet(on,false);};
 $('doLogin').onclick=doLogin;$('loginBack').onclick=()=>$('loginScr').classList.remove('show');
-$('logoutBtn').onclick=e=>{e.preventDefault();logout();};
+$('logoutBtn').onclick=e=>{e.preventDefault();logout();};$('logoutBtn2').onclick=e=>{e.preventDefault();logout();};
 ['fId','fName','fPin'].forEach(k=>{$(k).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')doLogin();});$(k).addEventListener('keyup',e=>e.stopPropagation());});
 autoLogin();
 showBest();
