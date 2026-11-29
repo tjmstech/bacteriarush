@@ -43,6 +43,11 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 #pauseBtn:active{background:rgba(31,74,90,.9)}
 .scr{overflow-y:auto;-webkit-overflow-scrolling:touch}.scr .card{margin:auto}
 .nlabel{font-size:14px;color:#8fd8c8;margin:16px 0 6px}.nlabel.warn{color:#ff8b96}
+#loginScr .fl{display:block;font-size:13px;color:#8fd8c8;margin:0 0 8px}
+#loginScr input{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-size:19px;text-align:center;padding:8px;color:#fff;background:#0b1f2a;border:3px solid #2c6a7c;outline:none;border-radius:0}
+#loginScr input:focus{border-color:#c6ff6b}#loginScr input::placeholder{color:#4f7f8c}
+.ubox{margin:16px 0 0}.ubox .nlabel{margin:0}.nlabel.me{font-size:17px;color:#fff}.nlabel.me b{color:#c6ff6b;font-weight:400}
+.ulinks{font-size:12px;margin-top:4px}.ulinks a{color:#8fd8c8;text-decoration:none;border-bottom:1px solid #2c6a7c}
 #nick{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;color:#fff;background:#0b1f2a;border:3px solid #2c6a7c;outline:none;border-radius:0}
 #nick:focus{border-color:#c6ff6b}
 #nick::placeholder{color:#4f7f8c}
@@ -99,8 +104,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
   <h1>박테리아 러시</h1>
   <div class="tag px">E.COLI SURVIVAL</div>
   <div class="sub">경쟁 미생물의 공격을 피해 살아남으며<br>설탕을 먹고 계속 분열하세요</div>
-  <div class="nlabel" id="nLabel">학번+이름을 적고 시작하세요</div>
-  <input id="nick" maxlength="30" placeholder="예: 30215홍길동" autocomplete="off" enterkeyhint="go">
+  <div class="ubox" id="uBox"><div class="nlabel" id="nLabel">로그인하고 시작하세요</div><div class="ulinks" id="uLinks" style="display:none"><a href="#" id="logoutBtn">로그아웃</a></div></div>
   <button class="big" id="startBtn">시작하기</button>
   <div class="ctlsel"><span>조작</span><button data-m="analog">조이스틱</button><button data-m="dir8">8방향</button></div>
   <div class="note" id="ctlNote"></div>
@@ -108,6 +112,17 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
   <div class="mrow"><button class="mb" id="howBtn">게임 방법</button><a class="mb" id="rankLink1" href="ranking.html">랭킹 보기</a></div>
   <button class="mb gatebtn" id="gateBtn" style="display:none">반 잠금 관리</button>
   <div class="links"><a href="../">← 다른 게임</a></div>
+</div></div>
+
+<div class="scr" id="loginScr" style="background:rgba(4,12,18,.9)"><div class="card">
+  <div class="panel"><div class="ptab">로그인</div>
+    <label class="fl">학번 (5자리)<input id="fId" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="30101"></label>
+    <label class="fl">이름<input id="fName" maxlength="20" autocomplete="off" placeholder="홍길동"></label>
+    <label class="fl">비밀번호 (숫자 4자리)<input id="fPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+    <div class="gerr" id="fErr"></div>
+    <div class="gnote" style="margin:8px 0 0">바이러스 오델로·DNA 계단과 같은 비밀번호예요. 처음이면 지금 정한 4자리가 비밀번호가 돼요. 잊으면 선생님께 초기화를 부탁하세요.</div>
+  </div>
+  <div class="row2"><button class="big" id="doLogin">들어가기</button><button class="big sec" id="loginBack">뒤로</button></div>
 </div></div>
 
 <div class="scr" id="gateScr" style="background:rgba(4,12,18,.9)"><div class="card">
@@ -675,7 +690,7 @@ requestAnimationFrame(frame);
    한 판에 한 번만 등록돼요. 서버 규칙이 실제 플레이 시간에 비해 너무 큰 점수는 막아요. */
 const DB=((window.COWRUN_CONFIG||{}).databaseURL||'').replace(/\/+$/,'');
 const NS=DB+'/ecoli';
-let WHO=null,whoInput='',checking=false,lastRes=null,best=0;
+let WHO=null,lastRes=null,best=0;
 try{best=+localStorage.getItem('ecBest')||0;}catch(_){}
 let AUD={idP:null,d0:0,p0:0,pz:0,pzStart:0};
 function runStart(){
@@ -690,35 +705,99 @@ function runEnd(){
   const p=AUD.idP;if(!p)return;
   AUD.endP=p.then(id=>id?fetch(NS+'/runs/'+id+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:{'.sv':'timestamp'}})}).then(r=>r.ok?id:null):null).catch(()=>null);
 }
-function nickWarn(t){const l=$('nLabel');l.textContent=t;l.className='nlabel warn';}
-function matchName(obj,raw){if(!obj||typeof obj!=='object')return null;const ks=Object.keys(obj).filter(k=>obj[k]===true);
-  return ks.find(k=>k===raw)||ks.find(k=>k.toLowerCase()===raw.toLowerCase())||null;}
-async function verifyNick(v){
-  const t=v.replace(/\s+/g,''),m=t.match(/^(\d{5})(.+)$/);
-  if(!m){nickWarn('학번 5자리와 이름을 붙여서 적어 주세요. 예: 30215홍길동');return null;}
-  if(!DB)return {sid:m[1],nm:m[2]};   // 서버 설정이 없는 미리보기에서는 확인을 건너뛰어요
-  let obj;
-  try{const r=await fetch(NS+'/roster/'+m[1]+'.json');if(!r.ok)throw 0;obj=await r.json();}
-  catch(e){nickWarn('인터넷 연결을 확인하고 다시 눌러 주세요.');return null;}
-  if(!obj){nickWarn('명단에 없는 학번이에요. 학번을 다시 확인해 주세요.');return null;}
-  const nm=matchName(obj,m[2]);
-  if(!nm){nickWarn('학번과 이름이 맞지 않아요. 다시 확인해 주세요.');return null;}
-  return {sid:m[1],nm};
+/* ---------- 로그인 (바이러스 오델로·DNA 계단과 같은 계정) ----------
+   학번 + 이름 + 비밀번호 4자리. 박테리아 러시 명단(/ecoli/roster)에 있고, 반이 열려 있어야 들어올 수 있어요.
+   로그인 정보는 같은 사이트의 다른 게임과 함께 써서(voAuth), 한 곳에서 로그인하면 여기서도 로그인돼 있어요. */
+const KEY=(window.COWRUN_CONFIG||{}).apiKey||'';
+let ME=null;
+const emailOf=(id,gen)=>`vo${id}.${gen}@tjmstech.github.io`;
+const pwOf=pin=>`vo!${pin}#tjms`;
+async function idt(path,body){
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/'+path+'?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j;
 }
+function setTok(j){ME.token=j.idToken||j.id_token;ME.refresh=j.refreshToken||j.refresh_token||ME.refresh;ME.uid=j.localId||j.user_id||ME.uid;ME.exp=Date.now()+((+(j.expiresIn||j.expires_in)||3600)-120)*1000;persist();}
+function persist(){try{if(ME&&ME.refresh)localStorage.setItem('voAuth',JSON.stringify({id:ME.id,uid:ME.uid,refresh:ME.refresh}));else localStorage.removeItem('voAuth');}catch(e){}}
+async function token(){
+  if(!ME)throw new Error('LOGIN');if(ME.token&&Date.now()<ME.exp)return ME.token;
+  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ME.refresh)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('REFRESH');setTok(j);return ME.token;
+}
+async function dbGet(path){const r=await fetch(DB+path+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+async function dbWrite(method,path,body){const t=await token();const r=await fetch(DB+path+'.json?auth='+encodeURIComponent(t),{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+function errMsg(e){const m=String(e&&e.message||e);
+  if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m))return '비밀번호가 맞지 않아요.';
+  if(/TOO_MANY_ATTEMPTS/.test(m))return '시도가 너무 많아요. 잠시 후 다시 해 주세요.';
+  if(/Failed to fetch|NetworkError|Load failed/.test(m))return '인터넷 연결을 확인해 주세요.';
+  return m.length<70?m:'문제가 생겼어요. 다시 시도해 주세요.';}
+function rosterName(ros,raw){if(!ros||typeof ros!=='object')return null;const ks=Object.keys(ros).filter(k=>ros[k]===true);
+  return ks.find(k=>k===raw)||ks.find(k=>k.toLowerCase()===raw.toLowerCase())||ks[0]||null;}
+function renderUser(){
+  const L=$('nLabel');
+  if(!DB){L.textContent='미리보기: 로그인 없이 해 볼 수 있어요';L.className='nlabel';$('uLinks').style.display='none';$('gateBtn').style.display='none';return;}
+  if(ME&&ME.nm){L.innerHTML=`<b>${ME.id}</b> ${ME.nm} 님, 반가워요!`;L.className='nlabel me';$('uLinks').style.display='block';}
+  else{L.textContent='로그인하고 시작하세요';L.className='nlabel';$('uLinks').style.display='none';}
+  $('gateBtn').style.display=ME&&GATE_ADMINS.includes(ME.id)?'block':'none';
+  $('startBtn').textContent=ME&&ME.nm?'시작하기':'로그인';
+  WHO=ME&&ME.nm?{sid:ME.id,nm:ME.nm}:null;
+}
+function nickWarn(t){const l=$('nLabel');l.textContent=t;l.className='nlabel warn';}
+function openLogin(){$('fErr').textContent='';$('loginScr').classList.add('show');setTimeout(()=>$('fId').focus(),50);}
+async function doLogin(){
+  const id=$('fId').value.trim(),raw=$('fName').value.replace(/\s+/g,''),pin=$('fPin').value.trim(),E=$('fErr');E.textContent='';
+  if(!/^\d{5}$/.test(id)){E.textContent='학번 5자리를 숫자로 입력해 주세요.';return;}
+  if(!raw){E.textContent='이름을 입력해 주세요.';return;}
+  if(!/^\d{4}$/.test(pin)){E.textContent='비밀번호는 숫자 4자리예요.';return;}
+  const b=$('doLogin');if(b.disabled)return;b.disabled=true;b.textContent='확인 중…';
+  try{
+    if(!KEY)throw new Error('config.js에 apiKey가 없어요.');
+    const ros=await dbGet('/ecoli/roster/'+id);   // 박테리아 러시 전용 명단 (전출 학생 학번은 명단에 없어요)
+    if(!ros)throw new Error('아직 박테리아 러시 명단에 없는 학번이에요. 선생님께 말씀드려 주세요.');
+    const ks=Object.keys(ros).filter(k=>ros[k]===true),nm=ks.find(k=>k===raw)||ks.find(k=>k.toLowerCase()===raw.toLowerCase());
+    if(!nm)throw new Error('학번과 이름이 맞지 않아요.');
+    const op=await gateOpen(id);if(op===null)throw new Error('인터넷 연결을 확인해 주세요.');
+    if(!op)throw new Error('지금은 우리 반 수업 시간이 아니에요. 선생님이 열어 주시면 할 수 있어요.');
+    let rec=await dbGet('/vo/players/'+id);
+    ME={id};
+    const cred={password:pwOf(pin),returnSecureToken:true};
+    const signUpOrIn=async email=>{try{return await idt('accounts:signUp',Object.assign({email},cred));}catch(e){if(/EMAIL_EXISTS/.test(e.message))return await idt('accounts:signInWithPassword',Object.assign({email},cred));throw e;}};
+    if(!rec){   // 처음 온 학생: 오델로·DNA 계단과 같이 쓰는 계정을 만들어요
+      setTok(await signUpOrIn(emailOf(id,0)));
+      rec={name:nm,uid:ME.uid,gen:0,points:0,placeN:0,placeW:0,placeLv:1,games:0,wins:0};
+      await dbWrite('PUT','/vo/players/'+id,Object.assign({},rec,{t:{'.sv':'timestamp'}}));
+    }else if(rec.uid===''){   // 선생님이 비밀번호를 초기화한 계정
+      setTok(await signUpOrIn(emailOf(id,rec.gen||0)));
+      await dbWrite('PATCH','/vo/players/'+id,{uid:ME.uid,t:{'.sv':'timestamp'}});rec.uid=ME.uid;
+    }else{
+      setTok(await idt('accounts:signInWithPassword',Object.assign({email:emailOf(id,rec.gen||0)},cred)));
+      if(rec.uid!==ME.uid)throw new Error('계정 정보가 맞지 않아요. 선생님께 초기화를 부탁하세요.');
+    }
+    ME.nm=nm;persist();$('fPin').value='';$('loginScr').classList.remove('show');renderUser();
+  }catch(e){ME=null;persist();E.textContent=errMsg(e);}
+  finally{b.disabled=false;b.textContent='들어가기';}
+}
+async function autoLogin(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('voAuth')||'null');}catch(e){}
+  if(!DB||!KEY||!saved||!saved.refresh){renderUser();return;}
+  ME={id:saved.id,uid:saved.uid,refresh:saved.refresh};
+  try{
+    await token();
+    const rec=await dbGet('/vo/players/'+ME.id);
+    if(!rec||rec.uid!==ME.uid){ME=null;persist();renderUser();return;}
+    const ros=await dbGet('/ecoli/roster/'+ME.id);
+    if(!ros){ME=null;renderUser();return;}   // 이 게임 명단에 없으면 로그인만 안 된 상태로 (다른 게임 로그인은 그대로)
+    if(!(await gateOpen(ME.id))){ME=null;renderUser();return;}   // 잠긴 반: 열리면 다시 로그인돼요
+    ME.nm=rosterName(ros,rec.name||'');
+  }catch(e){ME=null;}
+  renderUser();
+}
+function logout(){ME=null;persist();renderUser();}
 /* ---------- 반 잠금 (DNA 계단·오델로와 같은 방식) ----------
    /gate/ecoli/<반 3자리> 가 true인 반만 시작할 수 있어요. 000반(테스트 계정)은 항상 열려 있어요.
-   00000·00002 계정은 메뉴의 '반 잠금 관리'로 반을 열고 닫아요. 비밀번호는 묻지 않고,
-   이 기기에서 DNA 계단이나 바이러스 오델로에 그 계정으로 로그인해 둔 정보를 그대로 써요(서버 규칙이 그 계정만 쓰기를 허락해요). */
+   00000·00002 계정으로 로그인하면 메뉴에 '반 잠금 관리'가 생겨요(서버 규칙이 그 계정만 쓰기를 허락해요). */
 const GAME='ecoli',GATE_ADMINS=['00000','00002'];let GATE={},gateClasses=null;
 const clsOf=id=>String(id).slice(0,3);
 async function gateOpen(sid){if(!DB||clsOf(sid)==='000')return true;try{const r=await fetch(DB+'/gate/'+GAME+'/'+clsOf(sid)+'.json');if(!r.ok)return null;return (await r.json())===true;}catch(e){return null;}}
-async function adminToken(){
-  let a=null;try{a=JSON.parse(localStorage.getItem('voAuth')||'null');}catch(e){}
-  if(!a||!a.refresh||!GATE_ADMINS.includes(a.id))return null;
-  const key=(window.COWRUN_CONFIG||{}).apiKey;if(!key)return null;
-  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
-  const j=await r.json().catch(()=>({}));return r.ok&&j.id_token?{tok:j.id_token,id:a.id}:null;
-}
 async function loadGateClasses(){
   const cand=[];for(let g=1;g<=3;g++)for(let c=1;c<=20;c++)cand.push(String(g)+String(c).padStart(2,'0'));
   const found=new Set(Object.keys(GATE).filter(k=>/^\d{3}$/.test(k)&&k!=='000'));
@@ -733,9 +812,8 @@ function drawGate(){
 }
 async function gateSet(keys,val,btn){
   $('gErr').textContent='';if(btn)btn.disabled=true;
-  try{const A=await adminToken();
-    if(!A){$('gErr').innerHTML='이 기기에서는 바꿀 수 없어요.<br>DNA 계단이나 바이러스 오델로에 <b>00000</b> 또는 <b>00002</b> 계정으로 한 번 로그인한 뒤 다시 와 주세요.';if(btn)btn.disabled=false;return;}
-    await Promise.all(keys.map(async k=>{const r=await fetch(DB+'/gate/'+GAME+'/'+k+'.json?auth='+encodeURIComponent(A.tok),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status);GATE[k]=val;}));
+  try{const tk=await token();
+    await Promise.all(keys.map(async k=>{const r=await fetch(DB+'/gate/'+GAME+'/'+k+'.json?auth='+encodeURIComponent(tk),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status);GATE[k]=val;}));
     drawGate();
   }catch(e){$('gErr').textContent='바꾸지 못했어요. ('+String(e.message||e)+')';if(btn)btn.disabled=false;}
 }
@@ -744,22 +822,16 @@ async function openGateScr(){
   try{const r=await fetch(DB+'/gate/'+GAME+'.json');GATE=(r.ok&&await r.json())||{};}catch(e){GATE={};}
   if(!gateClasses)await loadGateClasses();drawGate();
 }
-function gateBtnShow(){const v=($('nick').value||'').replace(/\s+/g,'');$('gateBtn').style.display=DB&&GATE_ADMINS.some(a=>v.startsWith(a))?'block':'none';}
+
 async function startGame(){
   audio();
-  const nv=($('nick').value||'').trim();
-  if(!nv){nickWarn('학번+이름을 먼저 적어 주세요!');$('nick').focus();return;}
-  if(!WHO||whoInput!==nv){
-    if(checking)return;checking=true;const b=$('startBtn');b.disabled=true;b.textContent='확인 중…';
-    const w=await verifyNick(nv);checking=false;b.disabled=false;b.textContent='시작하기';
-    if(!w)return;WHO=w;whoInput=nv;
-  }
-  if(DB){const b=$('startBtn');b.disabled=true;const op=await gateOpen(WHO.sid);b.disabled=false;
+  if(DB){
+    if(!ME||!ME.nm){openLogin();return;}
+    const b=$('startBtn');b.disabled=true;const op=await gateOpen(ME.id);b.disabled=false;
     if(op===null){nickWarn('인터넷 연결을 확인하고 다시 눌러 주세요.');return;}
-    if(!op){nickWarn('지금은 우리 반 수업 시간이 아니에요. 선생님이 열어 주시면 할 수 있어요.');return;}}
-  $('nLabel').textContent='학번+이름을 적고 시작하세요';$('nLabel').className='nlabel';
-  try{localStorage.setItem('ecNick',WHO.sid+WHO.nm);}catch(_){}
-  $('nick').blur();start();
+    if(!op){nickWarn('지금은 우리 반 수업 시간이 아니에요. 선생님이 열어 주시면 할 수 있어요.');setTimeout(renderUser,2500);return;}
+  }
+  renderUser();start();
 }
 function showBest(){$('bestLine').textContent=best?`내 최고 점수: ${best.toLocaleString()}점`:'';}
 function overRank(){ // 결과 화면: 기록 정리 + 랭킹 등록 버튼
@@ -777,7 +849,8 @@ $('rankBtn').onclick=async()=>{
   try{
     const id=AUD.endP?await AUD.endP:null;
     if(!id){b.textContent='등록할 수 없어요';$('rankMsg').textContent='게임을 시작할 때 서버에 연결되지 않았어요. 인터넷을 확인하고 한 판 더 해 주세요.';return;}
-    const r=await fetch(NS+'/scores/'+id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({at:{'.sv':'timestamp'},run:id},lastRes))});
+    const tk=await token();
+    const r=await fetch(NS+'/scores/'+id+'.json?auth='+encodeURIComponent(tk),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({at:{'.sv':'timestamp'},run:id,cls:clsOf(lastRes.sid)},lastRes))});
     if(!r.ok)throw new Error(r.status);
     b.textContent='등록 완료!';$('rankMsg').textContent=lastRes.name+' · '+lastRes.score.toLocaleString()+'점이 랭킹에 올라갔어요.';lastRes=null;
   }catch(e){b.disabled=false;b.textContent='랭킹 등록';$('rankMsg').textContent='등록에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';}
@@ -790,10 +863,10 @@ $('howClose').onclick=()=>$('howScr').classList.remove('show');
 $('gateBtn').onclick=openGateScr;$('gateClose').onclick=()=>$('gateScr').classList.remove('show');
 $('gAllOff').onclick=()=>{const b=$('gAllOff');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 모두 잠글까요?';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 잠그기';},3000);return;}
   delete b.dataset.arm;b.textContent='모두 잠그기';const on=Object.keys(GATE).filter(k=>GATE[k]===true);if(on.length)gateSet(on,false);};
-$('nick').addEventListener('input',gateBtnShow);
-try{const n=localStorage.getItem('ecNick');if(n)$('nick').value=n;}catch(_){}gateBtnShow();
-$('nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')startGame();});
-$('nick').addEventListener('keyup',e=>e.stopPropagation());
+$('doLogin').onclick=doLogin;$('loginBack').onclick=()=>$('loginScr').classList.remove('show');
+$('logoutBtn').onclick=e=>{e.preventDefault();logout();};
+['fId','fName','fPin'].forEach(k=>{$(k).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')doLogin();});$(k).addEventListener('keyup',e=>e.stopPropagation());});
+autoLogin();
 showBest();
 $('startBtn').onclick=startGame;
 document.querySelectorAll('.ctlsel button').forEach(b=>b.onclick=()=>setCtl(b.dataset.m));setCtl(ctlMode);
