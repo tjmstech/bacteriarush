@@ -16,6 +16,8 @@ canvas{position:fixed;inset:0;display:block}
 .hb .k{font-size:12px;color:#8fd8c8}.hb .v{font-size:22px}
 #hN.bump,#hS.bump{animation:bump .35s}@keyframes bump{30%{transform:scale(1.35);color:#c6ff6b}}
 .hb .v{display:inline-block;transform-origin:center}
+.hbn{white-space:nowrap}.hbn .k{font-size:13px;color:#c6ff6b}.hbn .nline{font-size:12px;color:#8fd8c8;margin-top:3px}
+.hbn #hN{display:inline-block;font-size:11px;color:#fff;transform-origin:center}
 #pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);font-size:64px;color:#c6ff6b;opacity:0;pointer-events:none;text-shadow:4px 4px 0 #0b1f2a,-3px 0 0 #0b1f2a,0 -3px 0 #0b1f2a;font-family:'Press Start 2P',monospace}
 #warn{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:18px;color:#ff6b7a;opacity:0;pointer-events:none;text-shadow:2px 2px 0 #000;white-space:nowrap}
 .scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,12,18,.6);padding:20px;box-sizing:border-box}
@@ -53,6 +55,23 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 #nick::placeholder{color:#4f7f8c}
 .links{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:14px}
 .mrow{display:flex;gap:8px;margin-top:14px}
+.mb.labbtn{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;background:#3a2a5a;box-shadow:inset -4px -4px 0 #24183a,inset 4px 4px 0 #5a4a8a,0 4px 0 #0b1f2a}
+.coin{display:inline-flex;align-items:center;gap:4px;font-weight:400;color:#ffd23f;font-family:'Press Start 2P',monospace;font-size:12px}
+.coin::before{content:'';width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd23f 45%,#c98a12);box-shadow:0 0 0 2px #0b1f2a}
+.panel.lab{padding:20px 10px 10px}
+.labtop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8fd8c8;margin:0 2px 8px;gap:6px;word-break:keep-all}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:#0b1f2a;border:2px solid #1f4a5a;padding:6px 8px;margin-bottom:5px}
+.sk .nm{font-size:15px;color:#fff}.sk .nm small{font-size:11px;color:#8fd8c8;margin-left:4px}
+.sk .pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.sk .pips i{width:9px;height:9px;background:#1f4a5a;border:1px solid #2c6a7c}.sk .pips i.on{background:#c6ff6b;border-color:#c6ff6b}
+.sk .ef{grid-column:1;font-size:12px;color:#cfe8f0;opacity:.9;word-break:keep-all}.sk .ef b{color:#c6ff6b;font-weight:400}
+.sk button{grid-row:1/3;grid-column:2;font:inherit;font-size:13px;min-width:74px;padding:6px 6px;color:#0b1f2a;background:#ffd23f;border:3px solid #0b1f2a;cursor:pointer;line-height:1.1}
+.sk button[disabled]{background:#2a4a5a;color:#8fa8b0;cursor:default}
+.sk{padding:4px 7px;margin-bottom:4px}.sk .nm{font-size:14px}.sk .ef{font-size:11.5px}.sk button{font-size:12px;padding:4px 5px;min-width:68px}
+.panel.lab{padding:18px 8px 6px}#labScr .big{margin-top:12px}
+@media (max-height:720px){#labScr{padding:10px}.sk .ef{font-size:11px}.labtop{margin-bottom:5px}#howScr{padding:10px}.panel.how .hl{line-height:1.45}.panel.how .items{gap:4px}.panel.how{padding-top:14px}#howScr .big{margin-top:10px}}
+.pvbtn{grid-row:1/3;grid-column:2;display:flex;gap:4px;align-items:stretch}.pvbtn button:first-child{min-width:28px;background:#8fd8c8;font-size:16px}.pvbtn button:first-child[disabled]{background:#2a4a5a;color:#5f7f88}
+.pvtools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:11px;color:#8fd8c8}.pvtools button{font:inherit;font-size:12px;padding:4px 6px;background:#2a4a5a;color:#fff;border:2px solid #0b1f2a;cursor:pointer}
+.ogold{margin-top:8px;font-size:15px;color:#ffd23f;word-break:keep-all}.ogold small{display:block;font-size:12px;color:#cfe8f0;opacity:.8}
 .gatebtn{width:100%;margin-top:8px;background:#5a3a1a;box-shadow:inset -4px -4px 0 #3a240f,inset 4px 4px 0 #8a5a2a,0 4px 0 #0b1f2a}
 .gnote{font-size:12px;opacity:.8;line-height:1.5;margin-bottom:8px;word-break:keep-all}
 .glist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:46vh;overflow:auto}
@@ -94,7 +113,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 <canvas id="c"></canvas>
 <div id="hud">
   <div style="display:flex;align-items:stretch"><button id="pauseBtn" aria-label="일시정지"><i></i><i></i></button><div class="hb"><div class="k">점수</div><div class="v px" id="hS">0</div></div></div>
-  <div class="hb" style="text-align:right"><div class="k">분열 <span id="hG">0</span>번 · 대장균</div><div class="v px" id="hN">1</div></div>
+  <div class="hb hbn" style="text-align:right"><div class="k">분열 <span id="hG">0</span>번</div><div class="nline">대장균 <span class="px" id="hN">1</span> 마리</div></div>
 </div>
 
 <div id="ctl"></div>
@@ -109,9 +128,19 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
   <div class="ctlsel"><span>조작</span><button data-m="analog">조이스틱</button><button data-m="dir8">8방향</button></div>
   <div class="note" id="ctlNote"></div>
   <div class="best" id="bestLine"></div>
+  <button class="mb labbtn" id="labBtn"><span>유전자 실험실</span><b class="coin" id="mGold">0</b></button>
   <div class="mrow"><button class="mb" id="howBtn">게임 방법</button><a class="mb" id="rankLink1" href="ranking.html">랭킹 보기</a></div>
   <button class="mb gatebtn" id="gateBtn" style="display:none">반 잠금 관리</button>
   <div class="links"><a href="../">← 다른 게임</a></div>
+</div></div>
+
+<div class="scr" id="labScr" style="background:rgba(4,12,18,.92)"><div class="card">
+  <div class="panel lab"><div class="ptab">유전자 실험실</div>
+    <div class="labtop"><span>인슐린을 판 돈으로 대장균을 강화해요</span><b class="coin" id="lGold">0</b></div>
+    <div id="labList"></div>
+    <div class="gerr" id="labErr"></div>
+  </div>
+  <button class="big" id="labClose">닫기</button>
 </div></div>
 
 <div class="scr" id="loginScr" style="background:rgba(4,12,18,.9)"><div class="card">
@@ -145,6 +174,8 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
     <div class="hl"><b>점수</b> 버틴 시간 + 분열 횟수</div>
     <div class="hl sm2"><span style="color:#d9a066">흑설탕</span>은 점수 3배</div>
     <div class="hl sm2">아슬아슬 피하기 · 물리치기 보너스</div>
+    <div class="hl"><b>골드</b> 판이 끝나면 받는 돈</div>
+    <div class="hl sm2">유전자 실험실에서 대장균을 강화해요</div>
     <div class="hl"><b>아이템</b> 가끔 나오는 빛나는 캡슐</div>
     <div class="items">
       <div class="it"><canvas data-k="tox" width="64" height="64"></canvas><div><b style="color:#a8ff3e">독소 방출</b><span>5초 무적, 닿는 적을 물리쳐요</span></div></div>
@@ -174,6 +205,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
       <div class="st"><span>버틴 시간</span><div class="v"><b id="oT">0초</b></div></div>
     </div>
     <div class="best" id="oBest"></div>
+    <div class="ogold" id="oGold"></div>
   </div>
   <button class="big rank" id="rankBtn" style="display:none">랭킹 등록</button>
   <div class="rankmsg" id="rankMsg"></div>
@@ -255,6 +287,23 @@ const ITEMS={tox:{name:'독소 방출',c:'#a8ff3e',dur:5},shield:{name:'협막 �
 const PILI_R=62;   // 포도당 수송체: 대장균 몸길이의 약 2.8배 거리 안의 설탕을 빨아들여요
 const TOX_PT=40,AMO_PT=100,AMO_RE=8;let wbcRe=[];   // 아메바 격퇴 100점, 8초 뒤 다시 등장   // 독소 중 박테리오신 부수기 40점, 아메바 때리기 100점(독소 한 번에 마리당 1번)
 let phages=[],tPhage=0,banner=null,rings=[],seenPhage=false;
+/* ---------- 유전자 실험실 (골드로 강화) ----------
+   매 판이 끝나면 골드를 받아요(인슐린을 판 돈). 골드로 8가지 능력을 5레벨까지 올려요. 레벨이 오를수록 효과가 커져요.
+   효과 숫자는 아래 표(v) 한 곳에서 바꾸면 돼요. 비용은 모든 능력이 같아요(COST). */
+const COST=[500,1500,4000,9000,20000],COST_SUM=[0,500,2000,6000,15000,35000];
+const SK=[
+  {k:'spd',  n:'편모 강화',   d:'이동 속도',            v:[0,.04,.08,.12,.16,.2], f:x=>'+'+Math.round(x*100)+'%'},
+  {k:'grab', n:'포도당 흡수', d:'설탕을 끌어오는 거리',   v:[0,28,34,40,46,52],      f:(x,l)=>l?'몸길이 '+(x/22).toFixed(1)+'배':'없음'},
+  {k:'dur',  n:'아이템 강화', d:'독소·수송체 지속 시간',  v:[0,.2,.4,.6,.8,1],       f:x=>'+'+Math.round(x*100)+'%'},
+  {k:'freq', n:'아이템 감지', d:'아이템이 나오는 간격',   v:[0,.15,.28,.4,.5,.6],    f:x=>'-'+Math.round(x*100)+'%'},
+  {k:'econ', n:'인슐린 판매', d:'얻는 골드',            v:[0,.05,.12,.22,.35,.5],     f:x=>'+'+Math.round(x*100)+'%'},
+  {k:'score',n:'인슐린 품질', d:'모든 점수',            v:[0,.05,.12,.22,.35,.5],  f:x=>'+'+Math.round(x*100)+'%'}];
+const SKV=(k,l)=>SK.find(s=>s.k===k).v[l];
+const skTxt=(S,l)=>l===0&&S.k!=='grab'?'기본':S.f(S.v[l],l);
+let U={};SK.forEach(s=>U[s.k]=0);   // 지금 내 강화 레벨 (판을 시작할 때 고정)
+let ECO=null;   // 서버(또는 미리보기에선 이 기기)에 저장된 {earned,gold,lv,sp}
+const up=k=>SKV(k,U[k]||0);
+let amoN=0,shT=0,goldRun=0;
 let toxEnd=0,pulse=null,item=null,tItem=12,fx={tox:0,shield:false,pili:0},inv=0,itemN=0;
 let state='menu',me={x:0,y:0,vx:0,vy:0,a:0},gen=0,time=0,sugar=null,shots=[],zones=[],wbcs=[],kids=[],parts=[],tShot=0,tZone=0,shake=0,deadT=0,flash=0;
 const pop=()=>2**gen;
@@ -265,7 +314,8 @@ const PH_GEN=60,PH_GEN2=100;   // 박테리오파지: 60세대부터 1마리, 10
 function diff(){return 1+eg()*.025+time*.00125;}   // 난이도: 세대와 시간에 따라 올라가요
 function start(){
   audio();joy={id:null,x:0,y:0,bx:0,by:0};downs.clear();snapA=null;
-  score=0;nearN=0;fastN=0;goldN=0;floats=[];wbcRe=[];toxEnd=0;pulse=null;item=null;tItem=12;fx={tox:0,shield:false,pili:0};inv=0;itemN=0;
+  if(ECO)SK.forEach(s=>U[s.k]=(ECO.lv&&ECO.lv[s.k])||0);amoN=0;shT=0;goldRun=0;
+  score=0;nearN=0;fastN=0;goldN=0;floats=[];wbcRe=[];toxEnd=0;pulse=null;item=null;tItem=12*(1-up('freq'));fx={tox:0,shield:false,pili:0,toxD:5,piliD:8};inv=0;itemN=0;
   me={x:CX,y:CY,vx:0,vy:0,a:-1.57};gen=0;time=0;shots=[];zones=[];wbcs=[];kids=[];parts=[];tShot=2;tZone=3;shake=0;flash=0;phages=[];tPhage=0;banner=null;rings=[];seenPhage=false;
   sugar=null;sugar0T=.35;state='resume';resumeT=1.8;$('pauseBtn').style.visibility='hidden';$('pauseScr').classList.remove('show');runStart();   // 3·2·1 뒤에 시작해요
   $('menu').classList.remove('show');$('over').classList.remove('show');$('hud').style.display='flex';
@@ -282,15 +332,15 @@ function placeSugar(){
 // 큰 수는 만·억·조·경 단위로 줄여요 (예: 65,536 → 6.6만, 1,048,576 → 105만)
 function short(n){const U=[[1e48,'극'],[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']];for(const [v,u] of U)if(n>=v){const x=n/v;return (x<10?x.toFixed(1).replace(/\.0$/,''):Math.round(x).toLocaleString())+u;}return n.toLocaleString();}
 function drawFx(){const B=$('fxbar');let h='';
-  if(fx.tox>0){const w=fx.tox<1.5;h+=`<div class="fxc${w?' end':''}" style="background:${w?'#ff6b7a':ITEMS.tox.c}">${w?'독소 곧 끝!':'독소 방출'} ${Math.ceil(fx.tox)}초<i style="width:${fx.tox/ITEMS.tox.dur*100}%"></i></div>`;}
+  if(fx.tox>0){const w=fx.tox<1.5;h+=`<div class="fxc${w?' end':''}" style="background:${w?'#ff6b7a':ITEMS.tox.c}">${w?'독소 곧 끝!':'독소 방출'} ${Math.ceil(fx.tox)}초<i style="width:${fx.tox/(fx.toxD||ITEMS.tox.dur)*100}%"></i></div>`;}
   if(fx.shield)h+=`<div class="fxc" style="background:${ITEMS.shield.c}">협막 방패</div>`;
-  if(fx.pili>0)h+=`<div class="fxc" style="background:${ITEMS.pili.c}">포도당 수송체 ${Math.ceil(fx.pili)}초<i style="width:${fx.pili/ITEMS.pili.dur*100}%"></i></div>`;
+  if(fx.pili>0)h+=`<div class="fxc" style="background:${ITEMS.pili.c}">포도당 수송체 ${Math.ceil(fx.pili)}초<i style="width:${fx.pili/(fx.piliD||ITEMS.pili.dur)*100}%"></i></div>`;
   if(B._h!==h){B.innerHTML=h;B._h=h;}}
 function hud(){drawFx();$('hG').textContent=gen;$('hN').textContent=short(pop());$('hS').textContent=Math.floor(score).toLocaleString();}
 function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
 // 작은 글씨로 대장균 위에 잠깐 떠올라요 (화면을 가리지 않게)
 function floatTxt(x,y,t,c){floats.push({x,y,t:0,txt:t,c:c||'#c6ff6b'});}
-function addScore(n,x,y,t,c){score+=n;if(t)floatTxt(x,y,t,c);bump('hS');}
+function addScore(n,x,y,t,c){const m=1+up('score'),v=Math.round(n*m);score+=v;if(t)floatTxt(x,y,m>1?t.replace(/\+\d+/,'+'+v):t,c);bump('hS');}   // 인슐린 품질: 모든 점수 ×
 function divide(){
   gen++;
   // 분열 점수: 세대가 높을수록 커요. 설탕이 생긴 지 3초 안에 먹으면 '빠른 분열' 보너스
@@ -315,7 +365,7 @@ function placeItem(){
 }
 function takeItem(){
   const k=item.k,I=ITEMS[k];item=null;itemN++;
-  if(k==='tox'){fx.tox=I.dur;toxId++;}else if(k==='shield')fx.shield=true;else if(k==='pili')fx.pili=I.dur;
+  const dm=1+up('dur');if(k==='tox'){fx.tox=fx.toxD=I.dur*dm;toxId++;}else if(k==='shield')fx.shield=true;else if(k==='pili')fx.pili=fx.piliD=I.dur*dm;
   else if(k==='clear'){ // 보라색 충격파가 대장균에서 접시 끝까지 퍼지며, 닿는 박테리오신을 하나씩 터뜨려요
     pulse={x:me.x,y:me.y,t:0,n:0};for(const s of shots)s.doom=1;
     tone(180,.5,'sawtooth',.05,900);flash=.18;}
@@ -403,12 +453,12 @@ function die(why){
   $('hud').style.display='none';$('ctl').style.display='none';$('pauseScr').classList.remove('show');$('fxbar').innerHTML='';$('fxbar')._h='';
   $('oWhy').textContent=why;$('oS').textContent=Math.floor(score).toLocaleString()+'점';$('oG').textContent=gen;$('oN').textContent=short(pop());
   const t=Math.floor(time);$('oT').textContent=(t>=60?Math.floor(t/60)+'분 ':'')+(t%60)+'초';
-  runEnd();overRank();
+  runEnd();overRank();giveGold();
   setTimeout(()=>$('over').classList.add('show'),800);
 }
 function update(dt){
   time+=dt;const D=diff();
-  const st=readStick(),SPD=245,k=Math.min(1,dt*50);   // 입력한 속도로 약 0.02초(화면 한두 프레임) 만에 바뀌어요
+  const st=readStick(),SPD=245*(1+up('spd')),k=Math.min(1,dt*50);   // 입력한 속도로 약 0.02초(화면 한두 프레임) 만에 바뀌어요
   me.vx+=(st.x*SPD-me.vx)*k;me.vy+=(st.y*SPD-me.vy)*k;
   me.x+=me.vx*dt;me.y+=me.vy*dt;
   if(Math.hypot(me.vx,me.vy)>20){const df=((Math.atan2(me.vy,me.vx)-me.a+Math.PI*3)%(Math.PI*2))-Math.PI;me.a+=df*Math.min(1,dt*8);}
@@ -419,7 +469,8 @@ function update(dt){
   if(!sugar&&sugar0T>0){sugar0T-=dt;if(sugar0T<=0)placeSugar();}
   if(sugar&&sugar.gold&&sugar.t>GOLD_LIFE){sugar.gold=false;floatTxt(sugar.x,sugar.y-14,'보통 설탕이 됐어요','#c9a27a');}
   if(fx.pili>0){fx.pili-=dt;if(fx.pili<=0){fx.pili=0;floatTxt(me.x,me.y-24,'수송체 끝','#7fd4ff');}}
-  if(sugar&&fx.pili>0){const dx=me.x-sugar.x,dy=me.y-sugar.y,d=Math.hypot(dx,dy)||1;   /* 포도당 수송체: 범위 안에 들어온 설탕이 빙글 돌며 빨려 들어와요 */
+  const PR_=fx.pili>0?PILI_R:up('grab');   // 포도당 수송체 아이템 > 포도당 흡수 강화
+  if(sugar&&PR_>0){const PILI_R=PR_,dx=me.x-sugar.x,dy=me.y-sugar.y,d=Math.hypot(dx,dy)||1;   /* 포도당 수송체: 범위 안에 들어온 설탕이 빙글 돌며 빨려 들어와요 */
     if(d<PILI_R||sugar.pull){if(!sugar.pull){sugar.pull=1;tone(1400,.05,'square',.03);}const v=Math.min(d,(220+(PILI_R-Math.min(d,PILI_R))*6)*dt),sw=Math.min(1,d/PILI_R)*160*dt;sugar.x+=dx/d*v-dy/d*sw;sugar.y+=dy/d*v+dx/d*sw;}}
   if(sugar){sugar.t+=dt;if(Math.hypot(sugar.x-me.x,sugar.y-me.y)<PR+11)divide();}
   // 아이템: 18~26초마다 하나, 6초 안에 안 먹으면 사라져요
@@ -430,7 +481,7 @@ function update(dt){
     if(fx.tox<=0){fx.tox=0;inv=.6;toxEnd=.45;tone(520,.35,'triangle',.06,140);floatTxt(me.x,me.y-24,'독소 끝!','#ff8b96');
       for(let i=0;i<20;i++){const b=i/20*6.283;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*160,vy:Math.sin(b)*160,t:0,life:.4,c:'#7a8a6a'});}}}
   if(toxEnd>0)toxEnd-=dt;
-  tItem-=dt;if(tItem<=0&&!item){placeItem();tItem=18+Math.random()*8;}
+  tItem-=dt;if(tItem<=0&&!item){placeItem();tItem=(18+Math.random()*8)*(1-up('freq'));}
   if(item){item.t+=dt;if(item.t>6)item=null;else if(Math.hypot(item.x-me.x,item.y-me.y)<PR+14)takeItem();}
   // 공격 생성
   tShot-=dt;if(tShot<=0){aimShot();if(eg()>=30&&Math.random()<.2)aimShot();tShot=Math.max(.7,3.2/D);}
@@ -463,7 +514,7 @@ function update(dt){
     else w.vx+=(dx/d*s-w.vx)*dt*1.2;w.life=(w.life||0)+dt;if(!(w.stun>0))w.vy+=(dy/d*s-w.vy)*dt*1.2;w.x+=w.vx*dt;w.y+=w.vy*dt;
     if(d<w.r+PR-2&&!(w.stun>0)&&!(w.sp>0)){
       if(fx.tox>0&&state==='play'){ // 독소에 닿은 아메바: 터져서 사라지고, AMO_RE초 뒤 접시 가장자리에서 다시 나와요
-        w.dead=1;wbcRe.push(AMO_RE);addScore(AMO_PT,me.x,me.y-22,`아메바 격퇴 +${AMO_PT}`,'#a8ff3e');tone(200,.25,'sawtooth',.05,60);shake=Math.max(shake,.12);
+        w.dead=1;amoN++;wbcRe.push(AMO_RE);addScore(AMO_PT,me.x,me.y-22,`아메바 격퇴 +${AMO_PT}`,'#a8ff3e');tone(200,.25,'sawtooth',.05,60);shake=Math.max(shake,.12);
         rings.push({x:w.x,y:w.y,t:0,life:.4,r0:8,r1:40,c:'217,204,255'});
         for(let i=0;i<20;i++){const b=Math.random()*6.283,v=50+Math.random()*130;parts.push({x:w.x,y:w.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.5,c:i%3?'#d9ccff':'#a8ff3e'});}
         continue;}
@@ -474,7 +525,7 @@ function update(dt){
   updPhages(dt);
   for(const k of kids){k.t+=dt;k.x+=k.vx*dt;k.y+=k.vy*dt;k.vx*=.95;k.vy*=.95;k.a+=dt*2;}kids=kids.filter(k=>k.t<.55);
   for(const f of floats){f.t+=dt;f.y-=28*dt;}floats=floats.filter(f=>f.t<.75);
-  score+=10*dt;hud();   // 버틴 시간: 1초에 10점
+  score+=10*dt*(1+up('score'));hud();   // 버틴 시간: 1초에 10점 (× 인슐린 품질)
 }
 /* ---------- 그리기 ---------- */
 function drawDish(){
@@ -739,6 +790,7 @@ function renderUser(){
   else{L.textContent='로그인하고 시작하세요';L.className='nlabel';$('uLinks').style.display='none';}
   $('gateBtn').style.display=ME&&GATE_ADMINS.includes(ME.id)?'block':'none';
   $('startBtn').textContent=ME&&ME.nm?'시작하기':'로그인';
+  drawGoldUI();
   WHO=ME&&ME.nm?{sid:ME.id,nm:ME.nm}:null;
 }
 function nickWarn(t){const l=$('nLabel');l.textContent=t;l.className='nlabel warn';}
@@ -772,13 +824,13 @@ async function doLogin(){
       setTok(await idt('accounts:signInWithPassword',Object.assign({email:emailOf(id,rec.gen||0)},cred)));
       if(rec.uid!==ME.uid)throw new Error('계정 정보가 맞지 않아요. 선생님께 초기화를 부탁하세요.');
     }
-    ME.nm=nm;persist();$('fPin').value='';$('loginScr').classList.remove('show');renderUser();
+    ME.nm=nm;persist();$('fPin').value='';$('loginScr').classList.remove('show');renderUser();loadEco();
   }catch(e){ME=null;persist();E.textContent=errMsg(e);}
   finally{b.disabled=false;b.textContent='들어가기';}
 }
 async function autoLogin(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem('voAuth')||'null');}catch(e){}
-  if(!DB||!KEY||!saved||!saved.refresh){renderUser();return;}
+  if(!DB||!KEY||!saved||!saved.refresh){renderUser();loadEco();return;}
   ME={id:saved.id,uid:saved.uid,refresh:saved.refresh};
   try{
     await token();
@@ -789,9 +841,9 @@ async function autoLogin(){
     if(!(await gateOpen(ME.id))){ME=null;renderUser();return;}   // 잠긴 반: 열리면 다시 로그인돼요
     ME.nm=rosterName(ros,rec.name||'');
   }catch(e){ME=null;}
-  renderUser();
+  renderUser();loadEco();
 }
-function logout(){ME=null;persist();renderUser();}
+function logout(){ME=null;persist();renderUser();loadEco();}
 /* ---------- 반 잠금 (DNA 계단·오델로와 같은 방식) ----------
    /gate/ecoli/<반 3자리> 가 true인 반만 시작할 수 있어요. 000반(테스트 계정)은 항상 열려 있어요.
    00000·00002 계정으로 로그인하면 메뉴에 '반 잠금 관리'가 생겨요(서버 규칙이 그 계정만 쓰기를 허락해요). */
@@ -856,6 +908,66 @@ $('rankBtn').onclick=async()=>{
   }catch(e){b.disabled=false;b.textContent='랭킹 등록';$('rankMsg').textContent='등록에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';}
 };
 if(!DB){$('rankLink1').style.display='none';$('rankLink2').style.display='none';}
+/* ---------- 골드 저장 ----------
+   서버: /ecoli/players/<학번> = {earned(지금까지 번 골드), gold(남은 골드), run(마지막으로 골드를 받은 판), lv:{능력:레벨}, sp:{능력:그 능력에 쓴 골드}}
+   서버 규칙이 '번 골드 = 남은 골드 + 쓴 골드', '레벨별 비용', '판 하나에 받을 수 있는 골드 상한', '한 판에 한 번만'을 확인해요.
+   미리보기(서버 없음)에서는 이 기기에만 저장돼요. */
+const ECO0=()=>{const lv={},sp={};SK.forEach(s=>{lv[s.k]=0;sp[s.k]=0;});return {earned:0,gold:0,run:'',lv,sp};};
+function ecoFix(e){const z=ECO0();if(!e||typeof e!=='object')return z;SK.forEach(x=>{z.lv[x.k]=(e.lv&&e.lv[x.k])||0;z.sp[x.k]=(e.sp&&e.sp[x.k])||0;});e.lv=z.lv;e.sp=z.sp;e.earned=e.earned||0;e.gold=e.gold||0;e.run=e.run||'';return e;}
+async function loadEco(){
+  if(!DB){try{ECO=ecoFix(JSON.parse(localStorage.getItem('ecEco2')||'null'));}catch(e){ECO=ECO0();}if(ECO.gold<500000){ECO.earned+=1000000-ECO.gold;ECO.gold=1000000;}drawGoldUI();return;}   // 미리보기: 테스트용 골드 넉넉히
+  if(!ME){ECO=null;drawGoldUI();return;}
+  try{let e=await dbGet('/ecoli/players/'+ME.id);if(!e){e=ECO0();await dbWrite('PUT','/ecoli/players/'+ME.id,e);}ECO=ecoFix(e);}catch(err){ECO=null;}
+  drawGoldUI();
+}
+function drawGoldUI(){const g=ECO?ECO.gold:0;$('mGold').textContent=g.toLocaleString();$('lGold').textContent=g.toLocaleString();$('labBtn').style.display=(!DB||ME)?'flex':'none';}
+/* 판이 끝날 때 받는 골드: 분열은 구간마다 덜 붙어요(1~30번 12, 31~60번 6, 61번부터 3) + 흑설탕 40 + 아메바 격퇴 15 + 10초마다 2, 마지막에 × 인슐린 판매.
+   기본 골드는 없어요(시작하자마자 죽기를 반복해도 골드가 쌓이지 않게). */
+function goldOf(){const g1=Math.min(gen,30),g2=Math.max(0,Math.min(gen,60)-30),g3=Math.max(0,gen-60);
+  return Math.round((g1*12+g2*6+g3*3+goldN*40+amoN*15+Math.floor(time/10)*2)*(1+up('econ')));}
+async function giveGold(){
+  const g=goldOf();goldRun=g;const O=$('oGold');
+  if(!ECO||g<=0){O.innerHTML=g>0?`+${g} 골드<small>로그인하면 골드를 모을 수 있어요</small>`:'';return;}
+  O.innerHTML=`+${g.toLocaleString()} 골드 <small>저장 중…</small>`;
+  const n=JSON.parse(JSON.stringify(ECO));n.earned+=g;n.gold+=g;
+  if(!DB){n.run='local';ECO=n;try{localStorage.setItem('ecEco2',JSON.stringify(n));}catch(e){}O.innerHTML=`+${g.toLocaleString()} 골드 <small>보유 ${n.gold.toLocaleString()} 골드 · 유전자 실험실에서 강화하세요</small>`;drawGoldUI();return;}
+  try{
+    const id=AUD.endP?await AUD.endP:null;if(!id)throw new Error('RUN');
+    n.run=id;const t=await token();
+    const body={};body['players/'+ME.id]=n;body['runs/'+id+'/g']=ME.id;   // 골드와 '이 판은 골드를 받았음' 표시를 한 번에 저장
+    const r=await fetch(NS+'.json?auth='+encodeURIComponent(t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    ECO=n;O.innerHTML=`+${g.toLocaleString()} 골드 <small>보유 ${n.gold.toLocaleString()} 골드 · 유전자 실험실에서 강화하세요</small>`;drawGoldUI();
+  }catch(e){O.innerHTML=`+${g.toLocaleString()} 골드 <small style="color:#ff8b96">${String(e.message)==='RUN'?'게임 시작 때 서버에 연결되지 않아 골드를 저장하지 못했어요.':'골드를 저장하지 못했어요. 인터넷을 확인해 주세요.'}</small>`;loadEco();}
+}
+function drawLab(){
+  const L=$('labList');L.textContent='';const g=ECO?ECO.gold:0;
+  SK.forEach(S=>{const l=(ECO&&ECO.lv[S.k])||0,mx=l>=5,c=mx?0:COST[l];
+    const row=document.createElement('div');row.className='sk';
+    row.innerHTML=`<div class="nm">${S.n}<span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span></div>
+      <div class="ef">${S.d}: ${skTxt(S,l)}${mx?' <b>(최고)</b>':` → <b>${skTxt(S,l+1)}</b>`}</div>`;
+    const b=document.createElement('button');b.innerHTML=mx?'최고 레벨':`Lv.${l+1}<br>${c.toLocaleString()} 골드`;b.disabled=mx||g<c;b.onclick=()=>buy(S.k,b);
+    if(!DB){const w=document.createElement('div');w.className='pvbtn';const dn=document.createElement('button');dn.textContent='−';dn.disabled=l<=0;dn.onclick=()=>pvDown(S.k);w.append(dn,b);row.appendChild(w);}   // 미리보기 전용: 레벨 내리기
+    else row.appendChild(b);L.appendChild(row);});
+  if(!DB){const t=document.createElement('div');t.className='pvtools';t.innerHTML='<span>미리보기 전용</span>';
+    const a=document.createElement('button');a.textContent='골드 +100만';a.onclick=()=>{ECO.earned+=1000000;ECO.gold+=1000000;pvSave();};
+    const z=document.createElement('button');z.textContent='강화 모두 0';z.onclick=()=>{SK.forEach(x=>{ECO.lv[x.k]=0;ECO.sp[x.k]=0;});ECO.gold=ECO.earned;pvSave();};
+    const m=document.createElement('button');m.textContent='강화 모두 최고';m.onclick=()=>{SK.forEach(x=>{ECO.lv[x.k]=5;ECO.sp[x.k]=COST_SUM[5];});const need=SK.length*COST_SUM[5];if(ECO.earned<need+1000000)ECO.earned=need+1000000;ECO.gold=ECO.earned-need;pvSave();};
+    t.append(a,z,m);L.appendChild(t);}
+  $('lGold').textContent=g.toLocaleString();
+}
+function pvSave(){try{localStorage.setItem('ecEco2',JSON.stringify(ECO));}catch(e){}drawLab();drawGoldUI();}
+function pvDown(k){const l=ECO.lv[k]||0;if(l<=0)return;ECO.lv[k]=l-1;ECO.sp[k]=COST_SUM[l-1];ECO.gold=ECO.earned-SK.reduce((a,s)=>a+ECO.sp[s.k],0);tone(440,.06,'square',.04);pvSave();}
+async function buy(k,btn){
+  if(!ECO)return;const l=ECO.lv[k]||0;if(l>=5||ECO.gold<COST[l])return;
+  const n=JSON.parse(JSON.stringify(ECO));n.lv[k]=l+1;n.sp[k]=COST_SUM[l+1];n.gold=n.earned-SK.reduce((a,s)=>a+n.sp[s.k],0);
+  btn.disabled=true;$('labErr').textContent='';
+  try{if(DB)await dbWrite('PUT','/ecoli/players/'+ME.id,n);else localStorage.setItem('ecEco2',JSON.stringify(n));
+    ECO=n;tone(880,.06,'square',.04);setTimeout(()=>tone(1320,.08,'square',.04),70);drawLab();drawGoldUI();}
+  catch(e){$('labErr').textContent='강화하지 못했어요. 인터넷을 확인해 주세요.';loadEco().then(drawLab);}
+}
+$('labBtn').onclick=async()=>{audio();$('labScr').classList.add('show');drawLab();if(DB&&ME){await loadEco();drawLab();}};
+$('labClose').onclick=()=>$('labScr').classList.remove('show');
 /* 게임 방법 화면: 아이템 아이콘은 게임 속 캡슐 그림을 그대로 그려요 */
 function drawHowIcons(){document.querySelectorAll('#howScr canvas[data-k]').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(1.7,0,0,1.7,c.width/2,c.height/2);drawItem({k:c.dataset.k,x:0,y:0,t:.3},g);});}
 $('howBtn').onclick=()=>{drawHowIcons();$('howScr').classList.add('show');};
