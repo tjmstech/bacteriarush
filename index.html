@@ -303,7 +303,7 @@ const skTxt=(S,l)=>l===0&&S.k!=='grab'?'기본':S.f(S.v[l],l);
 let U={};SK.forEach(s=>U[s.k]=0);   // 지금 내 강화 레벨 (판을 시작할 때 고정)
 let ECO=null;   // 서버(또는 미리보기에선 이 기기)에 저장된 {earned,gold,lv,sp}
 const up=k=>SKV(k,U[k]||0);
-let amoN=0,shT=0,goldRun=0;
+let amoN=0,shT=0,goldRun=0,ecoErr='';
 let toxEnd=0,pulse=null,item=null,tItem=12,fx={tox:0,shield:false,pili:0},inv=0,itemN=0;
 let state='menu',me={x:0,y:0,vx:0,vy:0,a:0},gen=0,time=0,sugar=null,shots=[],zones=[],wbcs=[],kids=[],parts=[],tShot=0,tZone=0,shake=0,deadT=0,flash=0;
 const pop=()=>2**gen;
@@ -917,7 +917,7 @@ function ecoFix(e){const z=ECO0();if(!e||typeof e!=='object')return z;SK.forEach
 async function loadEco(){
   if(!DB){try{ECO=ecoFix(JSON.parse(localStorage.getItem('ecEco2')||'null'));}catch(e){ECO=ECO0();}if(ECO.gold<500000){ECO.earned+=1000000-ECO.gold;ECO.gold=1000000;}drawGoldUI();return;}   // 미리보기: 테스트용 골드 넉넉히
   if(!ME){ECO=null;drawGoldUI();return;}
-  try{let e=await dbGet('/ecoli/players/'+ME.id);if(!e){e=ECO0();await dbWrite('PUT','/ecoli/players/'+ME.id,e);}ECO=ecoFix(e);}catch(err){ECO=null;}
+  ecoErr='';try{let e=await dbGet('/ecoli/players/'+ME.id);if(!e){e=ECO0();await dbWrite('PUT','/ecoli/players/'+ME.id,e);}ECO=ecoFix(e);}catch(err){ECO=null;ecoErr=String(err&&err.message||err);}
   drawGoldUI();
 }
 function drawGoldUI(){const g=ECO?ECO.gold:0;$('mGold').textContent=g.toLocaleString();$('lGold').textContent=g.toLocaleString();$('labBtn').style.display=(!DB||ME)?'flex':'none';}
@@ -927,7 +927,11 @@ function goldOf(){const g1=Math.min(gen,30),g2=Math.max(0,Math.min(gen,60)-30),g
   return Math.round((g1*12+g2*6+g3*3+goldN*40+amoN*15+Math.floor(time/10)*2)*(1+up('econ')));}
 async function giveGold(){
   const g=goldOf();goldRun=g;const O=$('oGold');
-  if(!ECO||g<=0){O.innerHTML=g>0?`+${g} 골드<small>로그인하면 골드를 모을 수 있어요</small>`:'';return;}
+  if(!ECO||g<=0){
+    if(g<=0){O.innerHTML='';return;}
+    if(DB&&ME)O.innerHTML=`+${g} 골드<small style="color:#ff8b96">골드 기록을 서버에서 불러오지 못해 저장하지 못했어요. (${ecoErr||'원인 모름'}${/40[13]/.test(ecoErr)?' · 서버 규칙에 골드 규칙이 없어요':''})</small>`;
+    else O.innerHTML=`+${g} 골드<small>로그인하면 골드를 모을 수 있어요</small>`;
+    return;}
   O.innerHTML=`+${g.toLocaleString()} 골드 <small>저장 중…</small>`;
   const n=JSON.parse(JSON.stringify(ECO));n.earned+=g;n.gold+=g;
   if(!DB){n.run='local';ECO=n;try{localStorage.setItem('ecEco2',JSON.stringify(n));}catch(e){}O.innerHTML=`+${g.toLocaleString()} 골드 <small>보유 ${n.gold.toLocaleString()} 골드 · 유전자 실험실에서 강화하세요</small>`;drawGoldUI();return;}
@@ -938,7 +942,7 @@ async function giveGold(){
     const r=await fetch(NS+'.json?auth='+encodeURIComponent(t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('HTTP '+r.status);
     ECO=n;O.innerHTML=`+${g.toLocaleString()} 골드 <small>보유 ${n.gold.toLocaleString()} 골드 · 유전자 실험실에서 강화하세요</small>`;drawGoldUI();
-  }catch(e){O.innerHTML=`+${g.toLocaleString()} 골드 <small style="color:#ff8b96">${String(e.message)==='RUN'?'게임 시작 때 서버에 연결되지 않아 골드를 저장하지 못했어요.':'골드를 저장하지 못했어요. 인터넷을 확인해 주세요.'}</small>`;loadEco();}
+  }catch(e){const m=String(e.message);O.innerHTML=`+${g.toLocaleString()} 골드 <small style="color:#ff8b96">${m==='RUN'?'게임 시작 때 서버에 연결되지 않아 골드를 저장하지 못했어요.':/40[13]/.test(m)?'서버가 골드 저장을 거절했어요. ('+m+' · 서버 규칙을 확인해 주세요)':'골드를 저장하지 못했어요. 인터넷을 확인해 주세요. ('+m+')'}</small>`;loadEco();}
 }
 function drawLab(){
   const L=$('labList');L.textContent='';const g=ECO?ECO.gold:0;
