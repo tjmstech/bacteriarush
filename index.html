@@ -951,16 +951,21 @@ function drawLab(){
     row.innerHTML=`<div class="nm">${S.n}<span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span></div>
       <div class="ef">${S.d}: ${skTxt(S,l)}${mx?' <b>(최고)</b>':` → <b>${skTxt(S,l+1)}</b>`}</div>`;
     const b=document.createElement('button');b.innerHTML=mx?'최고 레벨':`Lv.${l+1}<br>${c.toLocaleString()} 골드`;b.disabled=mx||g<c;b.onclick=()=>buy(S.k,b);
-    if(!DB){const w=document.createElement('div');w.className='pvbtn';const dn=document.createElement('button');dn.textContent='−';dn.disabled=l<=0;dn.onclick=()=>pvDown(S.k);w.append(dn,b);row.appendChild(w);}   // 미리보기 전용: 레벨 내리기
+    if(tester()){const w=document.createElement('div');w.className='pvbtn';const dn=document.createElement('button');dn.textContent='−';dn.disabled=l<=0;dn.onclick=()=>pvDown(S.k);w.append(dn,b);row.appendChild(w);}   // 미리보기 전용: 레벨 내리기
     else row.appendChild(b);L.appendChild(row);});
-  if(!DB){const t=document.createElement('div');t.className='pvtools';t.innerHTML='<span>미리보기 전용</span>';
+  if(tester()){const t=document.createElement('div');t.className='pvtools';t.innerHTML=`<span>${DB?'시연용 계정 전용':'미리보기 전용'}</span>`;
     const a=document.createElement('button');a.textContent='골드 +100만';a.onclick=()=>{ECO.earned+=1000000;ECO.gold+=1000000;pvSave();};
     const z=document.createElement('button');z.textContent='강화 모두 0';z.onclick=()=>{SK.forEach(x=>{ECO.lv[x.k]=0;ECO.sp[x.k]=0;});ECO.gold=ECO.earned;pvSave();};
     const m=document.createElement('button');m.textContent='강화 모두 최고';m.onclick=()=>{SK.forEach(x=>{ECO.lv[x.k]=5;ECO.sp[x.k]=COST_SUM[5];});const need=SK.length*COST_SUM[5];if(ECO.earned<need+1000000)ECO.earned=need+1000000;ECO.gold=ECO.earned-need;pvSave();};
     t.append(a,z,m);L.appendChild(t);}
   $('lGold').textContent=g.toLocaleString();
 }
-function pvSave(){try{localStorage.setItem('ecEco2',JSON.stringify(ECO));}catch(e){}drawLab();drawGoldUI();}
+/* 시연용 계정(00000·00002)과 미리보기: 골드 채우기·레벨 내리기·모두 0·모두 최고 (서버 규칙도 이 두 계정만 허락해요) */
+function tester(){return !DB||(!!ME&&GATE_ADMINS.includes(ME.id));}
+async function pvSave(){
+  if(DB){try{await dbWrite('PUT','/ecoli/players/'+ME.id,ECO);$('labErr').textContent='';}catch(e){$('labErr').textContent='저장하지 못했어요. ('+String(e.message||e)+')';await loadEco();}}
+  else{try{localStorage.setItem('ecEco2',JSON.stringify(ECO));}catch(e){}}
+  drawLab();drawGoldUI();}
 function pvDown(k){const l=ECO.lv[k]||0;if(l<=0)return;ECO.lv[k]=l-1;ECO.sp[k]=COST_SUM[l-1];ECO.gold=ECO.earned-SK.reduce((a,s)=>a+ECO.sp[s.k],0);tone(440,.06,'square',.04);pvSave();}
 async function buy(k,btn){
   if(!ECO)return;const l=ECO.lv[k]||0;if(l>=5||ECO.gold<COST[l])return;
