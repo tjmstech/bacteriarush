@@ -199,7 +199,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
       <div class="it"><canvas data-k="tox" width="64" height="64"></canvas><div><b style="color:#a8ff3e">독소 방출</b><span>5초 무적, 닿는 적을 물리쳐요</span></div></div>
       <div class="it"><canvas data-k="shield" width="64" height="64"></canvas><div><b style="color:#e8f4ff">협막 방패</b><span>공격을 한 번 막아 줘요</span></div></div>
       <div class="it"><canvas data-k="clear" width="64" height="64"></canvas><div><b style="color:#ffb347">단백질 분해효소</b><span>박테리오신을 모두 없애요</span></div></div>
-      <div class="it"><canvas data-k="pili" width="64" height="64"></canvas><div><b style="color:#7fd4ff">포도당 수송체</b><span>8초 동안 가까운 설탕을 빨아들여요</span></div></div>
+      <div class="it"><canvas data-k="amy" width="64" height="64"></canvas><div><b style="color:#ffe08a">아밀레이스</b><span>5초 동안 설탕이 3개씩 나와요</span></div></div>
     </div>
   </div>
   <button class="big" id="howClose">닫기</button>
@@ -297,12 +297,13 @@ const PR=7;   // 대장균 판정 반지름(그림보다 작게, 억울하지 �
 const SUGAR_PT=200,QUICK_T=1.8,GOLD_PT=600,GOLD_LIFE=5,GOLD_EVERY=10;   // 흑설탕: 10번째 분열마다 나와요. 600점, 5초 안에 못 먹으면 보통 설탕이 돼요   // 빠른 분열: 설탕이 생긴 지 1.8초 안에 먹어야 보너스   // 분열(설탕) 한 번 점수: 고정
 let score=0,nearN=0,fastN=0,goldN=0,floats=[];
 /* ---------- 아이템 ----------
-   pili   포도당 수송체: 8초 동안 가까운 설탕(PILI_R 안)을 빨아들여요 (세포막의 포도당 통로)
+   amy    아밀레이스: 5초 동안 접시에 설탕이 3개씩 깔려요 (녹말을 쪼개 포도당 여러 개로 만드는 효소)
    tox    독소 방출: 5초 동안 무적, 부딪힌 박테리오신은 부서지고 점수 (아메바·항생제도 안전)
    shield 협막 방패: 한 번 맞아도 버팀 (깨지면 1초 무적)
    clear  단백질 분해효소: 화면의 박테리오신(단백질 독소)을 모두 분해 */
-const ITEMS={tox:{name:'독소 방출',c:'#a8ff3e',dur:5},shield:{name:'협막 방패',c:'#e8f4ff',dur:0},clear:{name:'단백질 분해효소',c:'#ffb347',dur:0},pili:{name:'포도당 수송체',c:'#7fd4ff',dur:8}};
-const PILI_R=62;   // 포도당 수송체: 대장균 몸길이의 약 2.8배 거리 안의 설탕을 빨아들여요
+const ITEMS={tox:{name:'독소 방출',c:'#a8ff3e',dur:5},shield:{name:'협막 방패',c:'#e8f4ff',dur:0},clear:{name:'단백질 분해효소',c:'#ffb347',dur:0},amy:{name:'아밀레이스',c:'#ffe08a',dur:5}};
+const AMY_N=3;   // 아밀레이스: 접시에 동시에 깔리는 설탕 수
+let extraS=[];   // 아밀레이스로 더 깔린 설탕들
 const TOX_PT=40,AMO_PT=100,AMO_RE=8;let wbcRe=[];   // 아메바 격퇴 100점, 8초 뒤 다시 등장   // 독소 중 박테리오신 부수기 40점, 아메바 때리기 100점(독소 한 번에 마리당 1번)
 let phages=[],tPhage=0,banner=null,rings=[],seenPhage=false;
 /* ---------- 유전자 실험실 (골드로 강화) ----------
@@ -311,8 +312,8 @@ let phages=[],tPhage=0,banner=null,rings=[],seenPhage=false;
 const COST=[500,1500,4000,9000,20000],COST_SUM=[0,500,2000,6000,15000,35000];
 const SK=[
   {k:'spd',  n:'편모 강화',   d:'이동 속도',            v:[0,.04,.08,.12,.16,.2], f:x=>'+'+Math.round(x*100)+'%'},
-  {k:'grab', n:'포도당 흡수', d:'설탕을 끌어오는 거리',   v:[0,28,34,40,46,52],      f:(x,l)=>l?l+'단계':'없음'},
-  {k:'dur',  n:'아이템 강화', d:'독소·수송체 지속 시간',  v:[0,.2,.4,.6,.8,1],       f:x=>'+'+Math.round(x*100)+'%'},
+  {k:'grab', n:'포도당 수송체', d:'설탕을 끌어오는 거리',   v:[0,28,34,40,46,52],      f:(x,l)=>l?l+'단계':'없음'},
+  {k:'dur',  n:'아이템 강화', d:'독소·아밀레이스 지속 시간',  v:[0,.2,.4,.6,.8,1],       f:x=>'+'+Math.round(x*100)+'%'},
   {k:'freq', n:'아이템 감지', d:'아이템이 나오는 간격',   v:[0,.1,.2,.3,.4,.5],    f:x=>'-'+Math.round(x*100)+'%'},
   {k:'econ', n:'인슐린 판매', d:'얻는 골드',            v:[0,.05,.12,.22,.35,.5],     f:x=>'+'+Math.round(x*100)+'%'},
   {k:'score',n:'인슐린 품질', d:'모든 점수',            v:[0,.05,.12,.22,.35,.5],  f:x=>'+'+Math.round(x*100)+'%'}];
@@ -322,7 +323,7 @@ let U={};SK.forEach(s=>U[s.k]=0);   // 지금 내 강화 레벨 (판을 시작�
 let ECO=null;   // 서버(또는 미리보기에선 이 기기)에 저장된 {earned,gold,lv,sp}
 const up=k=>SKV(k,U[k]||0);
 let amoN=0,shT=0,goldRun=0,ecoErr='';
-let toxEnd=0,pulse=null,item=null,tItem=12,fx={tox:0,shield:false,pili:0},inv=0,itemN=0;
+let toxEnd=0,pulse=null,item=null,tItem=12,fx={tox:0,shield:false,amy:0},inv=0,itemN=0;
 let state='menu',me={x:0,y:0,vx:0,vy:0,a:0},gen=0,time=0,sugar=null,shots=[],zones=[],wbcs=[],kids=[],parts=[],tShot=0,tZone=0,shake=0,deadT=0,flash=0;
 const pop=()=>2**gen;
 /* 난이도용 세대(eg): 초반 25세대는 2배 빠르게 지나가고(25세대 = 예전 50세대), 25~100세대는 조금 천천히 오르다 100세대부터는 예전과 같아요 */
@@ -333,7 +334,7 @@ function diff(){return 1+eg()*.025+time*.00125;}   // 난이도: 세대와 시�
 function start(){
   audio();joy={id:null,x:0,y:0,bx:0,by:0};downs.clear();snapA=null;
   if(ECO)SK.forEach(s=>U[s.k]=(ECO.lv&&ECO.lv[s.k])||0);amoN=0;shT=0;goldRun=0;
-  score=0;nearN=0;fastN=0;goldN=0;floats=[];wbcRe=[];toxEnd=0;pulse=null;item=null;tItem=12*(1-up('freq'));fx={tox:0,shield:false,pili:0,toxD:5,piliD:8};inv=0;itemN=0;
+  score=0;nearN=0;fastN=0;goldN=0;floats=[];wbcRe=[];toxEnd=0;pulse=null;item=null;tItem=12*(1-up('freq'));fx={tox:0,shield:false,amy:0,toxD:5,amyD:5};extraS=[];inv=0;itemN=0;
   me={x:CX,y:CY,vx:0,vy:0,a:-1.57};gen=0;time=0;shots=[];zones=[];wbcs=[];kids=[];parts=[];tShot=2;tZone=3;shake=0;flash=0;phages=[];tPhage=0;banner=null;rings=[];seenPhage=false;
   sugar=null;sugar0T=.35;state='resume';resumeT=1.8;$('pauseBtn').style.visibility='hidden';$('pauseScr').classList.remove('show');runStart();   // 3·2·1 뒤에 시작해요
   $('menu').classList.remove('show');$('over').classList.remove('show');$('hud').style.display='flex';
@@ -352,17 +353,18 @@ function short(n){const U=[[1e48,'극'],[1e44,'재'],[1e40,'정'],[1e36,'간'],[
 function drawFx(){const B=$('fxbar');let h='';
   if(fx.tox>0){const w=fx.tox<1.5;h+=`<div class="fxc${w?' end':''}" style="background:${w?'#ff6b7a':ITEMS.tox.c}">${w?'독소 곧 끝!':'독소 방출'} ${Math.ceil(fx.tox)}초<i style="width:${fx.tox/(fx.toxD||ITEMS.tox.dur)*100}%"></i></div>`;}
   if(fx.shield)h+=`<div class="fxc" style="background:${ITEMS.shield.c}">협막 방패</div>`;
-  if(fx.pili>0)h+=`<div class="fxc" style="background:${ITEMS.pili.c}">포도당 수송체 ${Math.ceil(fx.pili)}초<i style="width:${fx.pili/(fx.piliD||ITEMS.pili.dur)*100}%"></i></div>`;
+  if(fx.amy>0)h+=`<div class="fxc" style="background:${ITEMS.amy.c}">아밀레이스 ${Math.ceil(fx.amy)}초<i style="width:${fx.amy/(fx.amyD||ITEMS.amy.dur)*100}%"></i></div>`;
   if(B._h!==h){B.innerHTML=h;B._h=h;}}
 function hud(){drawFx();$('hG').textContent=gen;$('hN').textContent=short(pop());$('hS').textContent=Math.floor(score).toLocaleString();}
 function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
 // 작은 글씨로 대장균 위에 잠깐 떠올라요 (화면을 가리지 않게)
 function floatTxt(x,y,t,c){floats.push({x,y,t:0,txt:t,c:c||'#c6ff6b'});}
 function addScore(n,x,y,t,c){const m=1+up('score'),v=Math.round(n*m);score+=v;if(t)floatTxt(x,y,m>1?t.replace(/\+\d+/,'+'+v):t,c);bump('hS');}   // 인슐린 품질: 모든 점수 ×
-function divide(){
+function divide(src){
+  const S=src||sugar;
   gen++;
   // 분열 점수: 세대가 높을수록 커요. 설탕이 생긴 지 3초 안에 먹으면 '빠른 분열' 보너스
-  const quick=sugar&&sugar.t<QUICK_T,gold=sugar&&sugar.gold;
+  const quick=S&&S.t<QUICK_T,gold=S&&S.gold;
   if(gold){addScore(GOLD_PT,me.x,me.y-18,`흑설탕! +${GOLD_PT}`,'#ffcf8a');goldN++;
     rings.push({x:me.x,y:me.y,t:0,life:.5,r0:10,r1:58,c:'200,130,70'});for(let i=0;i<22;i++){const b=Math.random()*6.283,v=80+Math.random()*160;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.6,c:i%2?'#b5703a':'#ffe2b8'});}
     [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.1,'triangle',.05),i*60));}
@@ -374,8 +376,12 @@ function divide(){
   for(let i=0;i<14;i++){const b=Math.random()*6.283,v=60+Math.random()*120;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.45,c:i%2?'#c6ff6b':'#ffffff'});}
   rings.push({x:me.x,y:me.y,t:0,life:.35,r0:8,r1:30,c:'198,255,107'});   // 화면 전체 대신 대장균 주변만 살짝 빛나요
   [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.08,'square',.045),i*45));
-  placeSugar();
+  if(!src)placeSugar();
 }
+/* 아밀레이스로 더 놓는 설탕: 대장균에서 너무 멀지 않은 곳(50~130) */
+function nearSugar(){for(let k=0;k<40;k++){const a=Math.random()*6.283,r=50+Math.random()*80,x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r;
+  if(Math.hypot(x-CX,y-CY)<R-26&&!zones.some(z=>Math.hypot(x-z.x,y-z.y)<z.r+10)&&[sugar,...extraS].every(o=>!o||Math.hypot(x-o.x,y-o.y)>30))return {x,y,t:0};}
+  const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-30);return {x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,t:0};}
 function placeItem(){
   const keys=Object.keys(ITEMS),k=keys[Math.floor(Math.random()*keys.length)];
   for(let n=0;n<40;n++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-30),x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;
@@ -383,7 +389,7 @@ function placeItem(){
 }
 function takeItem(){
   const k=item.k,I=ITEMS[k];item=null;itemN++;
-  const dm=1+up('dur');if(k==='tox'){fx.tox=fx.toxD=I.dur*dm;toxId++;}else if(k==='shield')fx.shield=true;else if(k==='pili')fx.pili=fx.piliD=I.dur*dm;
+  const dm=1+up('dur');if(k==='tox'){fx.tox=fx.toxD=I.dur*dm;toxId++;}else if(k==='shield')fx.shield=true;else if(k==='amy')fx.amy=fx.amyD=I.dur*dm;
   else if(k==='clear'){ // 보라색 충격파가 대장균에서 접시 끝까지 퍼지며, 닿는 박테리오신을 하나씩 터뜨려요
     pulse={x:me.x,y:me.y,t:0,n:0};for(const s of shots)s.doom=1;
     tone(180,.5,'sawtooth',.05,900);flash=.18;}
@@ -486,10 +492,13 @@ function update(dt){
   // 설탕
   if(!sugar&&sugar0T>0){sugar0T-=dt;if(sugar0T<=0)placeSugar();}
   if(sugar&&sugar.gold&&sugar.t>GOLD_LIFE){sugar.gold=false;floatTxt(sugar.x,sugar.y-14,'보통 설탕이 됐어요','#c9a27a');}
-  if(fx.pili>0){fx.pili-=dt;if(fx.pili<=0){fx.pili=0;floatTxt(me.x,me.y-24,'수송체 끝','#7fd4ff');}}
-  const PR_=fx.pili>0?PILI_R:up('grab');   // 포도당 수송체 아이템 > 포도당 흡수 강화
-  if(sugar&&PR_>0){const PILI_R=PR_,dx=me.x-sugar.x,dy=me.y-sugar.y,d=Math.hypot(dx,dy)||1;   /* 포도당 수송체: 범위 안에 들어온 설탕이 빙글 돌며 빨려 들어와요 */
-    if(d<PILI_R||sugar.pull){if(!sugar.pull){sugar.pull=1;tone(1400,.05,'square',.03);}const v=Math.min(d,(220+(PILI_R-Math.min(d,PILI_R))*6)*dt),sw=Math.min(1,d/PILI_R)*160*dt;sugar.x+=dx/d*v-dy/d*sw;sugar.y+=dy/d*v+dx/d*sw;}}
+  /* 아밀레이스: 효과 동안 설탕이 늘 AMY_N개 깔려 있게 근처에 더 놓아요. 효과가 끝나면 더 놓인 설탕은 사라져요 */
+  if(fx.amy>0){fx.amy-=dt;while(extraS.length<AMY_N-1)extraS.push(nearSugar());
+    if(fx.amy<=0){fx.amy=0;for(const e of extraS)rings.push({x:e.x,y:e.y,t:0,life:.3,r0:4,r1:16,c:'255,224,138'});extraS=[];floatTxt(me.x,me.y-24,'아밀레이스 끝','#ffe08a');}}
+  const PR_=up('grab');   // 포도당 수송체 강화: 범위 안에 들어온 설탕이 빙글 돌며 끌려와요
+  for(const S of [sugar,...extraS]){if(!S||PR_<=0)continue;const dx=me.x-S.x,dy=me.y-S.y,d=Math.hypot(dx,dy)||1;
+    if(d<PR_||S.pull){if(!S.pull){S.pull=1;tone(1400,.05,'square',.03);}const v=Math.min(d,(220+(PR_-Math.min(d,PR_))*6)*dt),sw=Math.min(1,d/PR_)*160*dt;S.x+=dx/d*v-dy/d*sw;S.y+=dy/d*v+dx/d*sw;}}
+  for(let i=extraS.length-1;i>=0;i--){const e=extraS[i];e.t+=dt;if(Math.hypot(e.x-me.x,e.y-me.y)<PR+11){extraS.splice(i,1);divide(e);}}
   if(sugar){sugar.t+=dt;if(Math.hypot(sugar.x-me.x,sugar.y-me.y)<PR+11)divide();}
   // 아이템: 18~26초마다 하나, 6초 안에 안 먹으면 사라져요
   if(inv>0)inv-=dt;
@@ -582,10 +591,10 @@ function drawItem(it,g){g=g||ctx;
     g.fillStyle='#3a1a5a';g.beginPath();g.moveTo(0,-8);g.quadraticCurveTo(6,0,5,3);g.arc(0,3,5,0,Math.PI);g.quadraticCurveTo(-6,0,0,-8);g.fill();
     g.fillStyle='#a8ff3e';g.beginPath();g.arc(-1.6,3.6,1.7,0,6.283);g.arc(1.8,1.2,1.1,0,6.283);g.fill();}
   else if(it.k==='shield'){g.beginPath();g.moveTo(0,-6);g.lineTo(5,-3.5);g.lineTo(4,3);g.lineTo(0,6);g.lineTo(-4,3);g.lineTo(-5,-3.5);g.closePath();g.stroke();}
-  else if(it.k==='pili'){ // 세포막(두 줄) 사이의 통로로 설탕 알갱이가 들어가요
-    g.lineWidth=1.8;g.beginPath();g.moveTo(-7,-1);g.lineTo(-2.5,-1);g.moveTo(2.5,-1);g.lineTo(7,-1);g.moveTo(-7,2.5);g.lineTo(-2.5,2.5);g.moveTo(2.5,2.5);g.lineTo(7,2.5);g.stroke();
-    g.fillRect(-2.6,-3,1.6,7.5);g.fillRect(1,-3,1.6,7.5);g.fillStyle='#fff';g.fillRect(-1.4,-8,2.8,2.8);g.fillStyle='#0b1f2a';
-    g.beginPath();g.moveTo(-2,5.5);g.lineTo(2,5.5);g.lineTo(0,8);g.fill();}
+  else if(it.k==='amy'){ // 녹말 사슬(육각형 3개)이 쪼개져 포도당이 떨어져 나가요
+    const hx=(x,y,r)=>{g.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283+Math.PI/6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}g.closePath();g.stroke();};
+    g.lineWidth=1.6;hx(-5,1.5,2.8);hx(0.5,1.5,2.8);hx(6,-3.5,2.4);
+    g.beginPath();g.moveTo(3.3,1.5);g.lineTo(3.9,1.5);g.stroke();g.beginPath();g.moveTo(3.2,-2.5);g.lineTo(4.4,-0.3);g.moveTo(4.6,-2.6);g.lineTo(3.0,-0.6);g.stroke();}
   else{ // 가위 (효소가 단백질을 잘라요)
     g.beginPath();g.moveTo(-1,0);g.lineTo(6,-6);g.moveTo(1,0);g.lineTo(-6,-6);g.stroke();
     g.lineWidth=1.8;g.beginPath();g.arc(-3.2,4,2.6,0,6.283);g.stroke();g.beginPath();g.arc(3.2,4,2.6,0,6.283);g.stroke();
@@ -593,12 +602,6 @@ function drawItem(it,g){g=g||ctx;
   g.restore();
 }
 function drawMeFx(){
-  if(fx.pili>0){ /* 포도당 수송체: 대장균 둘레에 은은한 흡수 원이 안쪽으로 물결쳐요 */
-    ctx.save();const warn=fx.pili<1.5&&Math.sin(time*30)<0;ctx.globalAlpha=warn?.4:1;
-    const gr=ctx.createRadialGradient(me.x,me.y,8,me.x,me.y,PILI_R);gr.addColorStop(0,'rgba(127,212,255,.28)');gr.addColorStop(1,'rgba(127,212,255,0)');
-    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(me.x,me.y,PILI_R,0,6.283);ctx.fill();
-    ctx.strokeStyle='rgba(127,212,255,.55)';ctx.lineWidth=1.5;for(let i=0;i<2;i++){const u=(time*.9+i*.5)%1,r=PILI_R*(1-u)+10*u;ctx.globalAlpha=(warn?.4:1)*(u<.15?u/.15:1)*(1-u*.6);ctx.beginPath();ctx.arc(me.x,me.y,r,0,6.283);ctx.stroke();}
-    ctx.restore();}
   if(fx.shield){ctx.save();ctx.strokeStyle='rgba(232,244,255,.9)';ctx.fillStyle='rgba(200,230,255,.22)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(me.x,me.y,17+Math.sin(time*6)*1.2,0,6.283);ctx.fill();ctx.stroke();ctx.restore();}
   if(fx.tox>0){ // 독소 방출: 초록 독기 + 보라 독 방울이 피어올라요. 끝나기 1.5초 전부터 빠르게 깜빡여요
     const warn=fx.tox<1.5,on=!warn||Math.floor(fx.tox*(fx.tox<.5?16:8))%2;
@@ -716,7 +719,7 @@ function frame(now){
     for(const p of phages)drawPhageShadow(p);
     for(const r of rings){const u=r.t/r.life;ctx.strokeStyle=`rgba(${r.c},${(1-u)*.7})`;ctx.lineWidth=3*(1-u)+1;ctx.beginPath();ctx.arc(r.x,r.y,r.r0+(r.r1-r.r0)*u,0,6.283);ctx.stroke();}
     for(const k of kids)drawCell(k.x,k.y,k.a,.8,Math.max(0,1-k.t/.55)*.6);
-    if(sugar&&inGame)drawSugar(sugar);
+    if(sugar&&inGame)drawSugar(sugar);if(inGame)for(const e of extraS)drawSugar(e);
     if(item&&inGame)drawItem(item);
     if(inGame){if(!(inv>0&&Math.floor(inv*12)%2))drawCell(me.x,me.y,me.a,1,null,true);drawMeFx();}
     for(const w of wbcs)drawWbc(w);
