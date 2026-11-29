@@ -54,7 +54,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 #nick:focus{border-color:#c6ff6b}
 #nick::placeholder{color:#4f7f8c}
 .links{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:14px}
-.mrow{display:flex;gap:8px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}.mrow .mb{font-size:14px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.mrow2{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}@media (max-width:350px){.mrow .mb{font-size:13px}}.mrow2{margin-top:8px}.mrow2 .mb{font-size:13px;padding:6px 2px;background:#183644;box-shadow:inset -3px -3px 0 #10262f,inset 3px 3px 0 #2c5566,0 3px 0 #0b1f2a}.mrow2 .gate{background:#5a3a1a;box-shadow:inset -3px -3px 0 #3a240f,inset 3px 3px 0 #8a5a2a,0 3px 0 #0b1f2a}
 .panel.mecard{display:flex;align-items:center;gap:8px;margin-top:18px;padding:16px 10px 10px;text-align:left}
 .mecard canvas{position:static;width:120px;height:100px;flex:none;background:radial-gradient(ellipse at 50% 55%,#f6e7a6,#dcbf6c 70%,#b99a4a);border:3px solid #0b1f2a;border-radius:50%;box-shadow:0 0 0 3px #7fc8d8}
 .meinfo{flex:1;min-width:0}
@@ -65,7 +65,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 .nlabel:empty{display:none}
 @media (max-height:740px){#menu .sub{display:none}#menu .tag{margin:6px 0 4px}#menu .note{display:none}}
 @media (max-height:620px){.panel.mecard{margin-top:14px;padding:14px 8px 8px}.mecard canvas{width:96px;height:80px}.mest{line-height:1.5}.menm{font-size:14px}#menu .big{margin:10px 0 6px}#menu .labbtn{margin-top:8px}#menu .mrow{margin-top:8px}}
-.mb.labbtn{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;background:#3a2a5a;box-shadow:inset -4px -4px 0 #24183a,inset 4px 4px 0 #5a4a8a,0 4px 0 #0b1f2a}
+.mb.labbtn{background:#3a2a5a;box-shadow:inset -4px -4px 0 #24183a,inset 4px 4px 0 #5a4a8a,0 4px 0 #0b1f2a}
 .coin{display:inline-flex;align-items:center;gap:4px;font-weight:400;color:#ffd23f;font-family:'Press Start 2P',monospace;font-size:12px}
 .coin::before{content:'';width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd23f 45%,#c98a12);box-shadow:0 0 0 2px #0b1f2a}
 .panel.lab{padding:20px 10px 10px}
@@ -88,7 +88,7 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 .gb{font:inherit;font-size:15px;padding:7px 2px 5px;color:#cfe8f0;background:#10303c;border:2px solid #2c6a7c;cursor:pointer;line-height:1.15}
 .gb small{display:block;font-size:11px;opacity:.8}.gb.on{background:#c6ff6b;color:#0b1f2a;border-color:#0b1f2a}
 .gerr{font-size:12px;color:#ff8b96;margin-top:8px;word-break:keep-all;line-height:1.5}
-.mb{flex:1;display:block;font:inherit;font-size:16px;padding:9px 4px;text-align:center;text-decoration:none;color:#fff;background:#2a4a5a;border:3px solid #0b1f2a;box-shadow:inset -4px -4px 0 #1a3340,inset 4px 4px 0 #3f6a80,0 4px 0 #0b1f2a;cursor:pointer}
+.mb{flex:1;display:block;font:inherit;font-size:15px;padding:9px 2px;white-space:nowrap;min-width:0;text-align:center;text-decoration:none;color:#fff;background:#2a4a5a;border:3px solid #0b1f2a;box-shadow:inset -4px -4px 0 #1a3340,inset 4px 4px 0 #3f6a80,0 4px 0 #0b1f2a;cursor:pointer}
 .panel.how{margin-top:16px}
 .items{display:grid;gap:6px;margin-top:4px}
 .it{display:flex;align-items:center;gap:8px;background:#0b1f2a;border:2px solid #1f4a5a;padding:3px 8px 3px 4px}
@@ -142,17 +142,14 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
       <div class="mest"><span>전교 순위</span><b id="meRank">-</b></div>
       <div class="mest"><span>보유 골드</span><b class="coin" id="meGold">0</b></div>
       <div class="mest"><span>강화</span><b id="meLv">Lv.0</b></div>
-      <a href="#" class="melog" id="logoutBtn2">로그아웃</a>
     </div>
   </div>
   <button class="big" id="startBtn">시작하기</button>
   <div class="ctlsel"><span>조작</span><button data-m="analog">조이스틱</button><button data-m="dir8">8방향</button></div>
   <div class="note" id="ctlNote"></div>
   <div class="best" id="bestLine"></div>
-  <button class="mb labbtn" id="labBtn"><span>유전자 실험실</span><b class="coin" id="mGold">0</b></button>
-  <div class="mrow"><button class="mb" id="howBtn">게임 방법</button><a class="mb" id="rankLink1" href="ranking.html">랭킹 보기</a></div>
-  <button class="mb gatebtn" id="gateBtn" style="display:none">반 잠금 관리</button>
-  <div class="links"><a href="../">← 다른 게임</a></div>
+  <div class="mrow"><button class="mb labbtn" id="labBtn">유전자 실험실</button><button class="mb" id="howBtn">게임 방법</button><a class="mb" id="rankLink1" href="ranking.html">랭킹 보기</a><b id="mGold" hidden></b></div>
+  <div class="mrow mrow2"><a class="mb" href="../">← 다른 게임</a><button class="mb gate" id="gateBtn" style="display:none">반 잠금 관리</button><button class="mb" id="logoutBtn2" style="display:none">로그아웃</button></div>
 </div></div>
 
 <div class="scr" id="labScr" style="background:rgba(4,12,18,.92)"><div class="card">
@@ -809,7 +806,7 @@ function renderUser(){
   if(!DB){L.textContent='';L.className='nlabel';$('uLinks').style.display='none';$('gateBtn').style.display='none';$('meId').textContent='미리보기';$('meNm').textContent='';$('logoutBtn2').style.display='none';$('meCard').style.display='flex';drawGoldUI();meStats();return;}
   if(ME&&ME.nm){L.textContent='';L.className='nlabel';$('uLinks').style.display='none';$('meId').textContent=ME.id;$('meNm').textContent=ME.nm;}
   else{L.textContent='로그인하고 시작하세요';L.className='nlabel';$('uLinks').style.display='none';}
-  $('gateBtn').style.display=ME&&GATE_ADMINS.includes(ME.id)?'block':'none';
+  $('gateBtn').style.display=ME&&GATE_ADMINS.includes(ME.id)?'block':'none';$('logoutBtn2').style.display=ME&&ME.nm?'block':'none';
   $('startBtn').textContent=ME&&ME.nm?'시작하기':'로그인';
   $('meCard').style.display=ME&&ME.nm?'flex':'none';if(ME&&ME.nm)meStats();
   drawGoldUI();
@@ -979,7 +976,7 @@ async function loadEco(){
   ecoErr='';try{let e=await dbGet('/ecoli/players/'+ME.id);if(!e){e=ECO0();await dbWrite('PUT','/ecoli/players/'+ME.id,e);}ECO=ecoFix(e);}catch(err){ECO=null;ecoErr=String(err&&err.message||err);}
   drawGoldUI();
 }
-function drawGoldUI(){const g=ECO?ECO.gold:0;$('mGold').textContent=g.toLocaleString();$('lGold').textContent=g.toLocaleString();$('meGold').textContent=g.toLocaleString();$('meLv').textContent='Lv.'+SK.reduce((a,s)=>a+((ECO&&ECO.lv[s.k])||0),0)+' / '+SK.length*5;$('labBtn').style.display=(!DB||ME)?'flex':'none';}
+function drawGoldUI(){const g=ECO?ECO.gold:0;$('mGold').textContent=g.toLocaleString();$('lGold').textContent=g.toLocaleString();$('meGold').textContent=g.toLocaleString();$('meLv').textContent='Lv.'+SK.reduce((a,s)=>a+((ECO&&ECO.lv[s.k])||0),0)+' / '+SK.length*5;$('labBtn').style.display=(!DB||ME)?'block':'none';}
 /* 판이 끝날 때 받는 골드: 분열은 구간마다 덜 붙어요(1~30번 12, 31~60번 6, 61번부터 3) + 흑설탕 40 + 아메바 격퇴 15 + 10초마다 2, 마지막에 × 인슐린 판매.
    기본 골드는 없어요(시작하자마자 죽기를 반복해도 골드가 쌓이지 않게). */
 function goldOf(){const g1=Math.min(gen,30),g2=Math.max(0,Math.min(gen,60)-30),g3=Math.max(0,gen-60);
@@ -1040,7 +1037,7 @@ $('labClose').onclick=()=>$('labScr').classList.remove('show');
 function drawHowIcons(){document.querySelectorAll('#howScr canvas[data-k]').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(1.7,0,0,1.7,c.width/2,c.height/2);drawItem({k:c.dataset.k,x:0,y:0,t:.3},g);});}
 $('howBtn').onclick=()=>{drawHowIcons();$('howScr').classList.add('show');};
 $('howClose').onclick=()=>$('howScr').classList.remove('show');
-$('gateBtn').onclick=openGateScr;$('gateClose').onclick=()=>$('gateScr').classList.remove('show');
+$('gateBtn').onclick=e=>{e.preventDefault();openGateScr();};$('gateClose').onclick=()=>$('gateScr').classList.remove('show');
 $('gAllOff').onclick=()=>{const b=$('gAllOff');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 모두 잠글까요?';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 잠그기';},3000);return;}
   delete b.dataset.arm;b.textContent='모두 잠그기';const on=Object.keys(GATE).filter(k=>GATE[k]===true);if(on.length)gateSet(on,false);};
 $('doLogin').onclick=doLogin;$('loginBack').onclick=()=>$('loginScr').classList.remove('show');
