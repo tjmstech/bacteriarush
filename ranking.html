@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>박테리아 러시 랭킹</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--f:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--lime:#c6ff6b;--teal:#8fd8c8;--ink:#0b1f2a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:var(--f);color:#fff}html{background:#06121a}
+body{background:radial-gradient(circle at 50% 0,#12303c 0,#06121a 60%) fixed;padding:18px 10px 40px}
+.wrap{max-width:720px;margin:0 auto}
+.px{font-family:'Press Start 2P',monospace}
+h1{margin:6px 0 4px;text-align:center;font-size:42px;font-weight:400;text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),0 7px 0 #2f9e6e}
+.tag{text-align:center;font-size:9px;color:var(--lime);letter-spacing:1px;margin:10px 0 2px}
+.top{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px 0;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;background:#0b1f2a;border:3px solid #2c6a7c;padding:4px 12px;font-size:14px;color:#cfe8f0}
+.dot{width:9px;height:9px;background:#557}
+.live.on .dot{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+a.play{color:var(--ink);background:var(--lime);text-decoration:none;border:3px solid var(--ink);padding:4px 14px;font-size:15px;box-shadow:inset -3px -3px 0 #7cc23a,inset 3px 3px 0 #eaffc4,0 4px 0 var(--ink)}
+a.play.sec{background:#2a4a5a;color:#fff;box-shadow:inset -3px -3px 0 #1a3340,inset 3px 3px 0 #3f6a80,0 4px 0 var(--ink)}
+.tabs{display:flex;gap:6px;margin:0 0 10px}
+.tb,#clsSel{flex:1;font:inherit;font-size:16px;padding:8px 6px;border:3px solid var(--ink);background:#2a4a5a;color:#fff;cursor:pointer}
+.tb.on,#clsSel.on{background:var(--lime);color:var(--ink)}
+#clsSel{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+.glist{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.gb{font:inherit;font-size:14px;padding:5px 2px;color:#cfe8f0;background:#10303c;border:2px solid #2c6a7c;cursor:pointer;line-height:1.15}
+.gb small{display:block;font-size:10px;opacity:.8}.gb.on{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.card{background:rgba(9,30,40,.92);border:4px solid #fff;box-shadow:0 0 0 4px var(--ink);padding:8px}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;background:#0e2733;border:3px solid #1f4a5a;padding:8px 10px;margin:6px 0}
+.mid{min-width:0}
+.rk{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--teal);background:#0b1f2a;border:3px solid #2c6a7c}
+/* 1~3위: 픽셀 메달 */
+.row.r1,.row.r2,.row.r3{border-color:var(--c)}
+.row.r1{--c:#ffd23f;--d:#c99a12;--l:#fff1b0}.row.r2{--c:#dfe7ee;--d:#9aa9b6;--l:#fff}.row.r3{--c:#f0a46a;--d:#b8642e;--l:#ffd2b0}
+.row.r1 .rk,.row.r2 .rk,.row.r3 .rk{color:var(--ink);background:var(--c);border-color:var(--ink);box-shadow:inset -4px -4px 0 var(--d),inset 4px 4px 0 var(--l);position:relative}
+.row.r1 .rk::before,.row.r2 .rk::before,.row.r3 .rk::before{content:"";position:absolute;top:-9px;left:8px;width:6px;height:7px;background:#ff6b7a;box-shadow:10px 0 0 #6bb6ff;border:2px solid var(--ink);border-bottom:0}
+.nm{font-size:clamp(17px,5vw,21px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:13px;color:var(--teal);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{text-align:right;font-size:clamp(13px,3.8vw,16px);color:var(--lime);white-space:nowrap}
+.row.r1 .sc{color:#ffd23f}
+.empty{text-align:center;padding:30px 10px;color:var(--teal);font-size:17px}
+.adm{margin-top:18px;text-align:center}
+button,input{font-family:var(--f)}
+.b{border:3px solid var(--ink);padding:5px 12px;font-size:14px;color:var(--ink);background:var(--lime);cursor:pointer}
+.b.red{background:#ff6b7a}.b.gray{background:#2a4a5a;color:#fff}
+.b:active{transform:translateY(2px)}
+.panel{display:none;background:#0e2733;border:3px solid #2c6a7c;padding:12px;margin-top:10px;text-align:left;font-size:15px;color:#cfe8f0}
+.panel input{font-size:16px;padding:8px 10px;border:3px solid #2c6a7c;background:#06121a;color:#fff;margin:4px 4px 4px 0;max-width:100%}
+.tools{display:none;gap:6px;margin-top:4px;flex-wrap:wrap;grid-column:1/-1}
+.admin .tools{display:flex}
+.tools input{font-size:15px;padding:4px 8px;border:2px solid #2c6a7c;background:#06121a;color:#fff;width:120px}
+.err{color:#ff8b96;margin-top:6px;min-height:1em}
+.note{font-size:13px;color:var(--teal);margin-top:6px;line-height:1.5}
+.audit{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;padding:6px 10px;margin-top:2px;background:#0b1f2a;color:#a9c7d0}
+.audit b{flex:none;font-size:12px;padding:1px 8px;color:var(--ink);background:#7d8f99;font-weight:400}
+.audit.l0 b{background:var(--lime)}.audit.l1{color:#ffe08a}.audit.l1 b{background:#ffd23f}.audit.l2{color:#ffb0b8}.audit.l2 b{background:#ff6b7a}
+.auditbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.roster{margin-top:12px;background:#0b1f2a;border:2px solid #2c6a7c;padding:8px 10px;font-size:13px}
+.roster summary{cursor:pointer;color:var(--lime)}
+.rrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.rrow input{font-size:14px;padding:5px 8px}
+.rnote{font-size:12px;color:var(--teal);margin-top:4px;line-height:1.45}
+.rmsg{margin-top:8px;min-height:1.2em;white-space:pre-wrap;color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>박테리아 러시</h1>
+  <div class="tag px" id="tagLine">RANKING · TOP 20</div>
+  <div class="top">
+    <span class="live" id="live"><span class="dot"></span><span id="liveT">연결 중…</span></span>
+    <a class="play" href="index.html">게임 하러 가기</a>
+    <a class="play sec" href="../">다른 게임</a>
+  </div>
+  <div class="tabs"><button class="tb on" id="tAll">전교</button><select id="clsSel"><option value="">반별 보기</option></select></div>
+  <div class="card">
+    <div id="list"><div class="empty">랭킹을 불러오는 중…</div></div>
+  </div>
+
+  <div class="adm">
+    <button class="b gray" id="admBtn">관리자</button>
+    <div class="panel" id="login">
+      <div>관리자 로그인 (Firebase에 등록한 이메일과 비밀번호)</div>
+      <input id="em" type="email" placeholder="이메일" autocomplete="username">
+      <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+      <button class="b" id="loginBtn">로그인</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+    <div class="panel" id="adminBar">
+      <div>관리자 모드예요. 모든 등록 기록이 보이고, 기록마다 수정·삭제할 수 있어요.</div>
+      <div class="auditbar"><span id="auditSum"></span><button class="b" id="suspBtn">의심 기록만 보기</button></div>
+      <div class="note">기록마다 <b>정상 / 확인 필요 / 의심</b> 표시가 붙어요. 서버 시계로 잰 실제 플레이 시간과 점수·게임 시간을 비교한 결과예요. 렉이 심한 폰이나 일시정지를 오래 한 경우에도 표시될 수 있으니 참고용으로 봐 주세요.</div>
+      <div style="margin-top:8px">
+        <button class="b red" id="wipeBtn">전체 기록 삭제</button>
+        <button class="b gray" id="logoutBtn">관리자 모드 끄기</button>
+      </div>
+      <div class="err" id="admErr"></div>
+      <details class="roster" id="gateBox">
+        <summary>반 잠금 관리 (열린 반만 게임 시작 가능)</summary>
+        <div class="rnote">누를 때마다 열림 ↔ 잠김이 바뀌어요. 000반(테스트 계정)은 항상 열려 있어요. 00000·00002 계정도 게임 화면의 '반 잠금 관리'로 바꿀 수 있어요.</div>
+        <div class="glist" id="gList"></div>
+        <div class="rrow"><button class="b red" id="gAllOff">모두 잠그기</button><button class="b gray" id="gReload">새로 고침</button></div>
+        <div class="rmsg" id="gMsg"></div>
+      </details>
+      <details class="roster">
+        <summary>학생 명단 관리 (박테리아 러시 전용)</summary>
+        <div class="rnote">명단에 있는 학번 + 이름으로만 게임을 시작할 수 있어요. 이 명단은 박테리아 러시에서만 쓰여요.</div>
+        <div class="rrow"><b>명단 파일 올리기</b><input type="file" id="rosFile" accept=".json,application/json"><button class="b red" id="rosUp">올리기</button></div>
+        <div class="rnote">roster.json을 고르고 올리면 기존 명단을 통째로 바꿔요.</div>
+        <div class="rrow"><b>학번 조회·수정</b><input id="rosId" inputmode="numeric" maxlength="5" placeholder="학번 5자리" style="width:100px"><button class="b" id="rosLook">조회</button></div>
+        <div class="rrow"><input id="rosName" placeholder="이름 (예: 홍길동)" style="width:130px"><button class="b" id="rosAdd">이 학번에 이름 추가</button><button class="b red" id="rosDel">이 학번 삭제</button></div>
+        <div class="rmsg" id="rosMsg"></div>
+      </details>
+      <div class="note">점수 상위 300개 기록까지 표시돼요.</div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const C=window.COWRUN_CONFIG||{};
+const DB=(C.databaseURL||'').replace(/\/+$/,'');
+const NS='/ecoli';
+let data={},token=null,admin=false,editing=null,wipeArmed=false,suspectOnly=false,cls='',clsKnown='';
+/* ---- 전교 / 반별 ---- */
+function updClasses(rows){const set=[...new Set(rows.map(r=>String(r.sid||'').slice(0,3)).filter(k=>/^[1-9][0-9]{2}$/.test(k)))].sort();const key=set.join(',');
+  if(key===clsKnown)return;clsKnown=key;const S=$('clsSel');S.innerHTML='<option value="">반별 보기</option>'+set.map(k=>`<option value="${k}">${k[0]}학년 ${+k.slice(1)}반</option>`).join('');S.value=cls;}
+function setCls(v){cls=v;$('tAll').classList.toggle('on',!v);$('clsSel').classList.toggle('on',!!v);$('clsSel').value=v;
+  $('tagLine').textContent=v?`RANKING · ${v[0]}-${+v.slice(1)} TOP 20`:'RANKING · TOP 20';render(true);}
+
+function fmt(n){return Math.floor(n||0).toLocaleString('ko-KR');}
+function fmtTime(t){t=Math.round(t||0);return (t>=60?Math.floor(t/60)+'분 ':'')+(t%60)+'초';}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+/* ---- 관리자 검증: 서버 시계로 잰 실제 플레이 시간과 점수·게임 시간을 비교 ----
+   보통 실력 좋은 학생도 1초에 150점 안팎이에요(설탕 + 버틴 시간 + 아슬아슬). */
+const RUNS={},runWait={};
+function loadRun(id){if(!id||RUNS[id]!==undefined||runWait[id])return;runWait[id]=1;
+  fetch(DB+NS+'/runs/'+id+'.json').then(r=>r.ok?r.json():null).then(v=>{RUNS[id]=v||null;delete runWait[id];render();}).catch(()=>{delete runWait[id];});}
+function audit(r){
+  if(!r.run)return {lv:2,tag:'의심',why:'게임 시작 기록 없이 등록됐어요.'};
+  const run=RUNS[r.run];
+  if(run===undefined){loadRun(r.run);return {lv:-1,tag:'확인 중…',why:''};}
+  if(!run||!run.s||!run.e)return {lv:2,tag:'의심',why:'서버에 게임 시작·끝 기록이 없어요.'};
+  const real=(run.e-run.s)/1000,pz=r.pz||0,active=Math.max(1,real-pz),gt=Math.max(1,r.time||active),why=[];let lv=0;
+  /* 점수 = 버틴 시간(1초 10점) + 분열(200점, 흑설탕 600점, 빠른 분열 +50) + 보너스(아슬아슬 30, 물리치기 20~100).
+     분열·버틴 시간으로 설명되지 않는 '보너스 점수'가 1초에 얼마나 되는지, 1초에 몇 번 분열했는지로 판단해요. */
+  const bonus=(r.score||0)-(r.gen||0)*290-gt*10,bps=bonus/gt,gps=(r.gen||0)/gt;
+  const detail=`실제 ${fmtTime(real)} · 게임 시간 ${fmtTime(r.time)} · 일시정지 ${fmtTime(pz)} · 분열 1초에 ${gps.toFixed(2)}번 · 보너스 1초에 ${Math.max(0,Math.round(bps))}점`;
+  if(bps>90){lv=2;why.push('분열·버틴 시간으로 설명되지 않는 점수가 너무 많아요');}
+  else if(bps>45){lv=1;why.push('보너스 점수가 많은 편이에요');}
+  if(gps>1.6){lv=2;why.push('분열이 너무 빨라요');}
+  else if(gps>1){lv=Math.max(lv,1);why.push('분열이 빠른 편이에요');}
+  if((r.time||0)>active+8){lv=2;why.push('게임 시간이 실제 시간보다 길어요');}
+  if(active>30&&r.time&&r.time/active<0.75){lv=Math.max(lv,1);why.push('게임 시간이 실제 시간보다 많이 짧아요 (렉 또는 속도 늦추기)');}
+  if(r.dr&&r.dr<0.85){lv=2;why.push(`게임 속 시계가 실제보다 느려요 (${r.dr}배)`);}
+  if(pz>120){lv=Math.max(lv,1);why.push('일시정지가 길어요');}
+  return {lv,tag:['정상','확인 필요','의심'][lv],why:(why.length?why.join(' · ')+'\n':'')+detail};
+}
+function render(force){
+  const list=$('list');
+  if(editing&&!force&&document.activeElement&&document.activeElement.tagName==='INPUT'&&list.contains(document.activeElement))return;
+  let rows=Object.keys(data).map(id=>Object.assign({id},data[id])).filter(r=>r&&typeof r.score==='number');
+  rows.sort((a,b)=>b.score-a.score||(a.at||0)-(b.at||0));
+  updClasses(rows);
+  if(cls)rows=rows.filter(r=>String(r.sid||'').slice(0,3)===cls);
+  if(!admin){rows=rows.filter(r=>String(r.sid||'').slice(0,3)!=='000');   // 테스트 계정(000반)은 공개 랭킹에서 빼요
+    const seen=new Set();rows=rows.filter(r=>{const k=String(r.sid||r.name);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,20);}
+  else{rows.forEach(r=>r._a=audit(r));$('auditSum').textContent=`의심 ${rows.filter(r=>r._a.lv===2).length}건 · 확인 필요 ${rows.filter(r=>r._a.lv===1).length}건`;if(suspectOnly)rows=rows.filter(r=>r._a.lv>=1);}
+  list.textContent='';
+  if(!rows.length){list.appendChild(el('div','empty',!DB?'config.js에 Firebase 주소가 아직 없어요.':cls?`${cls[0]}학년 ${+cls.slice(1)}반은 아직 등록된 기록이 없어요.`:'아직 등록된 기록이 없어요. 첫 번째 주인공이 되어 보세요!'));return;}
+  rows.forEach((r,i)=>{
+    const row=el('div','row'+(i<3?' r'+(i+1):''));
+    row.appendChild(el('div','rk px',i+1));
+    const mid=el('div','mid');mid.appendChild(el('div','nm',r.name));
+    mid.appendChild(el('div','sub',`분열 ${fmt(r.gen)}번 · ${fmtTime(r.time)}`+(admin?` · ${r.ctl===8?'8방향':'조이스틱'}`+(r.at?' · '+new Date(r.at).toLocaleString('ko-KR'):''):'')));
+    row.appendChild(mid);row.appendChild(el('div','sc px',fmt(r.score)));
+    if(admin){
+      const a=r._a,au=el('div','audit l'+a.lv);const bb=el('b',null,a.tag);au.appendChild(bb);if(a.why){const sp=el('span');a.why.split('\n').forEach((t,j)=>{if(j)sp.appendChild(el('br'));sp.appendChild(document.createTextNode(t));});au.appendChild(sp);}row.appendChild(au);
+      const t=el('div','tools');
+      if(editing===r.id){
+        const n=el('input');n.value=r.name;n.maxLength=40;const s=el('input');s.type='number';s.value=r.score;
+        const ok=el('button','b','저장');ok.onclick=()=>saveEdit(r.id,n.value.trim(),Number(s.value));
+        const no=el('button','b gray','취소');no.onclick=()=>{editing=null;render(true);};
+        t.append(n,s,ok,no);
+      }else{
+        const e=el('button','b','수정');e.onclick=()=>{editing=r.id;render();};
+        const d=el('button','b red','삭제');d.onclick=()=>{if(d.dataset.arm){del(r.id);}else{d.dataset.arm=1;d.textContent='한 번 더 누르면 삭제';}};
+        t.append(e,d);
+      }
+      row.appendChild(t);
+    }
+    list.appendChild(row);
+  });
+}
+
+/* ---- 실시간 연결 ---- */
+function apply(path,val,patch){
+  const p=path.split('/').filter(Boolean);
+  if(!p.length){if(patch)Object.assign(data,val||{});else data=val||{};}
+  else if(p.length===1){if(val===null)delete data[p[0]];else if(patch)data[p[0]]=Object.assign(data[p[0]]||{},val);else data[p[0]]=val;}
+  else{data[p[0]]=data[p[0]]||{};if(val===null)delete data[p[0]][p[1]];else data[p[0]][p[1]]=val;}
+  for(const k in data)if(data[k]===null)delete data[k];
+  render();
+}
+function setLive(on,txt){$('live').className='live'+(on?' on':'');$('liveT').textContent=txt;}
+function connect(){
+  if(!DB){setLive(false,'설정 필요');render();return;}
+  const es=new EventSource(DB+NS+'/scores.json?orderBy=%22score%22&limitToLast=300');
+  es.addEventListener('put',e=>{const m=JSON.parse(e.data);apply(m.path,m.data,false);});
+  es.addEventListener('patch',e=>{const m=JSON.parse(e.data);apply(m.path,m.data,true);});
+  es.onopen=()=>setLive(true,'실시간 연결됨');
+  es.onerror=()=>setLive(false,'다시 연결 중…');
+}
+
+/* ---- 관리자 ---- */
+function admErr(t){$('admErr').textContent=t||'';}
+async function call(method,path,body){
+  const r=await fetch(DB+NS+path+'?auth='+encodeURIComponent(token),{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401||r.status===403){admErr(r.status===401?'로그인이 만료됐어요. 관리자 모드를 껐다가 다시 로그인해 주세요.':'권한이 없어요. Firebase 규칙의 UID가 이 계정과 같은지 확인해 주세요.');throw new Error('auth');}
+  if(!r.ok){admErr('요청에 실패했어요 ('+r.status+').');throw new Error(r.status);}
+  admErr('');return r;
+}
+async function del(id){try{await call('DELETE','/scores/'+id+'.json');}catch(e){render();}}
+async function saveEdit(id,name,score){
+  if(!name||name.length>40||!isFinite(score)||score<0){admErr('이름은 1~40자, 점수는 0 이상의 숫자여야 해요.');return;}
+  try{await call('PATCH','/scores/'+id+'.json',{name,score:Math.floor(score)});editing=null;render(true);}catch(e){}
+}
+$('admBtn').onclick=()=>{if(admin)return;const l=$('login');l.style.display=l.style.display==='block'?'none':'block';};
+$('loginBtn').onclick=async()=>{
+  $('loginErr').textContent='';
+  if(!C.apiKey){$('loginErr').textContent='config.js에 apiKey가 없어요.';return;}
+  try{
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(C.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
+    const j=await r.json();
+    if(!r.ok||!j.idToken){$('loginErr').textContent='로그인에 실패했어요. 이메일과 비밀번호를 확인해 주세요.';return;}
+    token=j.idToken;admin=true;$('pw').value='';
+    $('login').style.display='none';$('adminBar').style.display='block';$('admBtn').style.display='none';
+    document.body.classList.add('admin');render();
+  }catch(e){$('loginErr').textContent='로그인 요청을 보내지 못했어요. 인터넷 연결을 확인해 주세요.';}
+};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
+/* ---- 반 잠금 관리: /gate/ecoli/<반> ---- */
+let GATE={},gClasses=null;
+async function gLoad(){
+  $('gMsg').textContent='불러오는 중…';
+  try{const r=await fetch(DB+'/gate/ecoli.json');GATE=(r.ok&&await r.json())||{};}catch(e){GATE={};}
+  if(!gClasses){const cand=[];for(let g=1;g<=3;g++)for(let c=1;c<=20;c++)cand.push(String(g)+String(c).padStart(2,'0'));
+    const found=new Set(Object.keys(GATE).filter(k=>/^[1-9][0-9]{2}$/.test(k)));
+    await Promise.all(cand.map(async k=>{for(const n of ['01','02','03']){try{const r=await fetch(DB+NS+'/roster/'+k+n+'.json');if(r.ok&&await r.json()){found.add(k);return;}}catch(e){}}}));
+    gClasses=[...found].sort();}
+  $('gMsg').textContent=gClasses.length?'':'명단에 반이 없어요. 아래에서 명단을 먼저 올려 주세요.';gDraw();
+}
+function gDraw(){const L=$('gList');L.textContent='';(gClasses||[]).forEach(k=>{const on=GATE[k]===true,b=el('button','gb'+(on?' on':''));
+  b.innerHTML=`${k[0]}-${+k.slice(1)}<small>${on?'열림':'잠김'}</small>`;b.onclick=()=>gSet([k],!on);L.appendChild(b);});}
+async function gSet(keys,val){try{await Promise.all(keys.map(k=>fetch(DB+'/gate/ecoli/'+k+'.json?auth='+encodeURIComponent(token),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)}).then(r=>{if(!r.ok)throw new Error(r.status===401?'로그인 만료':r.status===403?'권한 없음':'HTTP '+r.status);GATE[k]=val;})));gDraw();$('gMsg').textContent='';}catch(e){$('gMsg').textContent='바꾸지 못했어요. ('+String(e.message||e)+')';}}
+$('gateBox').addEventListener('toggle',()=>{if($('gateBox').open)gLoad();});
+$('gReload').onclick=()=>{gClasses=null;gLoad();};
+$('gAllOff').onclick=()=>{const b=$('gAllOff');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 모두 잠글까요?';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 잠그기';},3000);return;}
+  delete b.dataset.arm;b.textContent='모두 잠그기';const on=Object.keys(GATE).filter(k=>GATE[k]===true);if(on.length)gSet(on,false);};
+$('tAll').onclick=()=>setCls('');$('clsSel').onchange=e=>setCls(e.target.value);
+$('suspBtn').onclick=()=>{suspectOnly=!suspectOnly;$('suspBtn').textContent=suspectOnly?'전체 기록 보기':'의심 기록만 보기';render(true);};
+$('logoutBtn').onclick=()=>{token=null;admin=false;editing=null;wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';
+  $('adminBar').style.display='none';$('admBtn').style.display='inline-block';document.body.classList.remove('admin');render();};
+$('wipeBtn').onclick=async()=>{
+  if(!wipeArmed){wipeArmed=true;$('wipeBtn').textContent='정말 전부 삭제? 한 번 더 누르면 삭제';setTimeout(()=>{wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';},4000);return;}
+  wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';
+  try{await call('DELETE','/scores.json');}catch(e){}
+};
+connect();
+
+/* ---- 학생 명단 관리 (관리자, /ecoli/roster) ---- */
+(function(){
+  const msg=t=>{$('rosMsg').textContent=t||'';};
+  const req=async(method,path,body)=>{const r=await fetch(DB+NS+path+'.json?auth='+encodeURIComponent(token),{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    if(r.status===401||r.status===403)throw new Error('권한이 없어요. 관리자 로그인과 Firebase 규칙을 확인해 주세요.');if(!r.ok)throw new Error('요청 실패 ('+r.status+')');return r.json();};
+  const sid=()=>{const v=$('rosId').value.trim();if(!/^\d{5}$/.test(v)){msg('학번 5자리를 적어 주세요.');return null;}return v;};
+  $('rosUp').onclick=async()=>{
+    const f=$('rosFile').files[0];if(!f){msg('roster.json 파일을 먼저 골라 주세요.');return;}
+    let d;try{d=JSON.parse(await f.text());}catch(e){msg('JSON 파일을 읽을 수 없어요.');return;}
+    if(d&&d.roster)d=d.roster;
+    const ids=Object.keys(d||{}).filter(k=>/^\d{5}$/.test(k));
+    if(!ids.length){msg('명단 형식이 아니에요.');return;}
+    const b=$('rosUp');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`${ids.length}명으로 바꿀까요? 한 번 더`;setTimeout(()=>{delete b.dataset.arm;b.textContent='올리기';},4000);return;}
+    delete b.dataset.arm;b.textContent='올리는 중…';
+    try{await req('PUT','/roster',d);msg(`명단을 올렸어요. 총 ${ids.length}개 학번이에요.`);}catch(e){msg(e.message);}
+    b.textContent='올리기';
+  };
+  $('rosLook').onclick=async()=>{const id=sid();if(!id)return;try{const v=await req('GET','/roster/'+id);msg(v?`${id}: ${Object.keys(v).join(', ')}`:`${id}: 명단에 없어요`);}catch(e){msg(e.message);}};
+  $('rosAdd').onclick=async()=>{const id=sid();if(!id)return;const n=$('rosName').value.replace(/\s+/g,'');
+    if(!n||n.length>30||/[.$#\[\]\/]/.test(n)){msg('이름을 1~30자로 적어 주세요. 기호 . $ # [ ] / 는 쓸 수 없어요.');return;}
+    try{await req('PATCH','/roster/'+id,{[n]:true});msg(`${id} ${n} 을(를) 명단에 넣었어요.`);$('rosName').value='';}catch(e){msg(e.message);}};
+  $('rosDel').onclick=async()=>{const id=sid();if(!id)return;const b=$('rosDel');
+    if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 삭제? 한 번 더';setTimeout(()=>{delete b.dataset.arm;b.textContent='이 학번 삭제';},3000);return;}
+    delete b.dataset.arm;b.textContent='이 학번 삭제';
+    try{await req('DELETE','/roster/'+id);msg(`${id} 을(를) 명단에서 지웠어요. 이제 이 학번으로는 시작할 수 없어요.`);}catch(e){msg(e.message);}};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>박테리아 러시</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#06121a;font-family:'Jua',system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;display:block}
+.px{font-family:'Press Start 2P',monospace}
+#hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);display:none;justify-content:space-between;align-items:flex-start;padding:0 14px;pointer-events:none}
+.hb{background:rgba(6,18,26,.75);border:3px solid #0b1f2a;box-shadow:inset 0 0 0 2px #1f4a5a;padding:6px 10px;border-radius:10px}
+.hb .k{font-size:12px;color:#8fd8c8}.hb .v{font-size:22px}
+#hN.bump,#hS.bump{animation:bump .35s}@keyframes bump{30%{transform:scale(1.35);color:#c6ff6b}}
+.hb .v{display:inline-block;transform-origin:center}
+#pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);font-size:64px;color:#c6ff6b;opacity:0;pointer-events:none;text-shadow:4px 4px 0 #0b1f2a,-3px 0 0 #0b1f2a,0 -3px 0 #0b1f2a;font-family:'Press Start 2P',monospace}
+#warn{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:18px;color:#ff6b7a;opacity:0;pointer-events:none;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,12,18,.6);padding:20px;box-sizing:border-box}
+.scr.show{display:flex}
+.card{width:min(360px,100%);text-align:center}
+h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2a,-3px 0 0 #0b1f2a,0 3px 0 #0b1f2a,0 -3px 0 #0b1f2a,0 7px 0 #2f9e6e}
+.tag{font-size:8px;color:#c6ff6b;margin:10px 0 14px;letter-spacing:1px}
+.sub{font-size:15px;line-height:1.6;opacity:.92}
+.panel{position:relative;background:rgba(9,30,40,.9);border:4px solid #fff;box-shadow:0 0 0 4px #0b1f2a;padding:16px 12px 12px;margin-top:20px;text-align:left;font-size:14px;line-height:1.65}
+.ptab{position:absolute;left:10px;top:-14px;font-size:13px;line-height:1;padding:4px 9px 3px;color:#0b1f2a;background:#c6ff6b;border:3px solid #0b1f2a}
+.panel b{color:#c6ff6b;font-weight:400}.panel .bad{color:#ff8b96}
+.big{display:block;width:100%;margin:18px 0 8px;padding:13px;font:inherit;font-size:24px;color:#0b1f2a;background:#c6ff6b;border:4px solid #0b1f2a;box-shadow:inset -5px -5px 0 #7cc23a,inset 5px 5px 0 #eaffc4,0 6px 0 #0b1f2a;cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:inset -5px -5px 0 #7cc23a,inset 5px 5px 0 #eaffc4,0 3px 0 #0b1f2a}
+.note{font-size:12px;opacity:.7;margin-top:8px;line-height:1.5;word-break:keep-all}
+.res{font-size:44px;color:#c6ff6b;margin:6px 0}
+.row2{display:flex;gap:8px}.row2 .big{font-size:19px}
+.sec{background:#2a4a5a;color:#fff;box-shadow:inset -5px -5px 0 #1a3340,inset 5px 5px 0 #3f6a80,0 6px 0 #0b1f2a}
+#fxbar{position:fixed;left:50%;transform:translateX(-50%);max-width:46vw;top:calc(env(safe-area-inset-top) + 12px);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;pointer-events:none}
+.fxc{position:relative;overflow:hidden;font-size:11px;color:#0b1f2a;padding:2px 6px 3px;border:2px solid #0b1f2a;border-radius:6px;white-space:nowrap}
+.fxc.end{animation:fxb .25s steps(2) infinite}@keyframes fxb{50%{opacity:.35}}
+.fxc i{position:absolute;left:0;bottom:0;height:3px;background:rgba(11,31,42,.55)}
+/* 일시정지 버튼: 점수판과 같은 상자 모양 + 연두색 두 줄 */
+#pauseBtn{pointer-events:auto;width:50px;margin-right:8px;padding:0;border-radius:10px;background:rgba(6,18,26,.75);border:3px solid #0b1f2a;box-shadow:inset 0 0 0 2px #1f4a5a;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+#pauseBtn i{display:block;width:6px;height:18px;border-radius:2px;background:#c6ff6b}
+#pauseBtn:active{background:rgba(31,74,90,.9)}
+.scr{overflow-y:auto;-webkit-overflow-scrolling:touch}.scr .card{margin:auto}
+.nlabel{font-size:14px;color:#8fd8c8;margin:16px 0 6px}.nlabel.warn{color:#ff8b96}
+#nick{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;color:#fff;background:#0b1f2a;border:3px solid #2c6a7c;outline:none;border-radius:0}
+#nick:focus{border-color:#c6ff6b}
+#nick::placeholder{color:#4f7f8c}
+.links{display:flex;justify-content:center;gap:14px;margin-top:12px;font-size:14px}
+.mrow{display:flex;gap:8px;margin-top:14px}
+.gatebtn{width:100%;margin-top:8px;background:#5a3a1a;box-shadow:inset -4px -4px 0 #3a240f,inset 4px 4px 0 #8a5a2a,0 4px 0 #0b1f2a}
+.gnote{font-size:12px;opacity:.8;line-height:1.5;margin-bottom:8px;word-break:keep-all}
+.glist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:46vh;overflow:auto}
+.gb{font:inherit;font-size:15px;padding:7px 2px 5px;color:#cfe8f0;background:#10303c;border:2px solid #2c6a7c;cursor:pointer;line-height:1.15}
+.gb small{display:block;font-size:11px;opacity:.8}.gb.on{background:#c6ff6b;color:#0b1f2a;border-color:#0b1f2a}
+.gerr{font-size:12px;color:#ff8b96;margin-top:8px;word-break:keep-all;line-height:1.5}
+.mb{flex:1;display:block;font:inherit;font-size:16px;padding:9px 4px;text-align:center;text-decoration:none;color:#fff;background:#2a4a5a;border:3px solid #0b1f2a;box-shadow:inset -4px -4px 0 #1a3340,inset 4px 4px 0 #3f6a80,0 4px 0 #0b1f2a;cursor:pointer}
+.panel.how{margin-top:16px}
+.items{display:grid;gap:6px;margin-top:4px}
+.it{display:flex;align-items:center;gap:8px;background:#0b1f2a;border:2px solid #1f4a5a;padding:3px 8px 3px 4px}
+.it canvas{position:static;width:32px;height:32px;flex:none}
+.it b{display:block;font-weight:400;font-size:14px;line-height:1.2}.it span{display:block;font-size:12px;opacity:.85;line-height:1.3;word-break:keep-all}
+.links a{color:#8fd8c8;text-decoration:none;border-bottom:2px solid #2c6a7c;padding-bottom:1px}
+.rank{background:#ffd23f;box-shadow:inset -5px -5px 0 #c99a12,inset 5px 5px 0 #fff1b0,0 6px 0 #0b1f2a;font-size:20px;margin-top:10px}
+.rank:disabled{opacity:.6;cursor:default}
+.rankmsg{font-size:13px;min-height:1.2em;color:#cfe8f0;line-height:1.5}
+.best{font-size:13px;color:#8fd8c8;margin-top:6px}
+.panel .hl{word-break:keep-all;white-space:nowrap}.panel .hl b:first-child{display:inline-block;min-width:3.4em;color:#c6ff6b}
+.panel .hl.sm2{font-size:12px;opacity:.8;padding-left:52px;margin:-2px 0 3px;white-space:normal;line-height:1.45}
+@media (max-width:340px){.panel .hl{font-size:13px}.panel .hl.sm2{font-size:11px;padding-left:48px}}
+/* 결과창: 이번 판 기록 상자 */
+#over .why{font-size:18px;color:#ff8b96;margin-bottom:2px}
+.recbox{text-align:center;padding:22px 12px 14px;margin-top:22px}
+.recbox .res{margin:2px 0 12px;font-size:38px;text-shadow:3px 3px 0 #0b1f2a}
+.stats{display:flex;gap:6px}
+.st{flex:1;display:flex;flex-direction:column;justify-content:space-between;background:#0b1f2a;border:2px solid #2c6a7c;padding:7px 4px 6px;line-height:1.25;min-width:0}
+.st span{display:block;font-size:11px;color:#8fd8c8;margin-bottom:3px;word-break:keep-all}
+.st b{font-weight:400;font-size:19px;color:#c6ff6b}.st i{font-style:normal;font-size:12px;color:#cfe8f0;margin-left:2px}
+.recbox .best{margin-top:10px}
+.ctlsel{display:flex;gap:4px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:13px;color:#8fd8c8}
+.ctlsel span{margin-right:2px}
+.ctlsel button{font:inherit;font-size:13px;padding:5px 8px;color:#cfe8f0;background:#10303c;border:2px solid #2c6a7c;cursor:pointer}
+.ctlsel button.on{color:#0b1f2a;background:#c6ff6b;border-color:#0b1f2a}
+.ptitle{font-size:38px;color:#c6ff6b;text-shadow:3px 0 0 #0b1f2a,-3px 0 0 #0b1f2a,0 3px 0 #0b1f2a,0 -3px 0 #0b1f2a}
+#ctl{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);font-size:12px;opacity:.6;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div style="display:flex;align-items:stretch"><button id="pauseBtn" aria-label="일시정지"><i></i><i></i></button><div class="hb"><div class="k">점수</div><div class="v px" id="hS">0</div></div></div>
+  <div class="hb" style="text-align:right"><div class="k">분열 <span id="hG">0</span>번 · 대장균</div><div class="v px" id="hN">1</div></div>
+</div>
+
+<div id="ctl"></div>
+<div id="fxbar"></div>
+
+<div class="scr show" id="menu"><div class="card">
+  <h1>박테리아 러시</h1>
+  <div class="tag px">E.COLI SURVIVAL</div>
+  <div class="sub">경쟁 미생물의 공격을 피해 살아남으며<br>설탕을 먹고 계속 분열하세요</div>
+  <div class="nlabel" id="nLabel">학번+이름을 적고 시작하세요</div>
+  <input id="nick" maxlength="30" placeholder="예: 30215홍길동" autocomplete="off" enterkeyhint="go">
+  <button class="big" id="startBtn">시작하기</button>
+  <div class="ctlsel"><span>조작</span><button data-m="analog">조이스틱</button><button data-m="dir8">8방향</button></div>
+  <div class="note" id="ctlNote"></div>
+  <div class="best" id="bestLine"></div>
+  <div class="mrow"><button class="mb" id="howBtn">게임 방법</button><a class="mb" id="rankLink1" href="ranking.html">랭킹 보기</a></div>
+  <button class="mb gatebtn" id="gateBtn" style="display:none">반 잠금 관리</button>
+  <div class="links"><a href="../">← 다른 게임</a></div>
+</div></div>
+
+<div class="scr" id="gateScr" style="background:rgba(4,12,18,.9)"><div class="card">
+  <div class="panel"><div class="ptab">반 잠금 관리</div>
+    <div class="gnote">열린 반 학생만 게임을 시작할 수 있어요. 누를 때마다 열림 ↔ 잠김이 바뀌어요.</div>
+    <div class="glist" id="gList"><div class="gnote">반 목록을 불러오는 중…</div></div>
+    <div class="gerr" id="gErr"></div>
+    <button class="mb" id="gAllOff" style="margin-top:10px;width:100%">모두 잠그기</button>
+  </div>
+  <button class="big" id="gateClose">닫기</button>
+</div></div>
+
+<div class="scr" id="howScr" style="background:rgba(4,12,18,.88)"><div class="card">
+  <div class="panel how"><div class="ptab">게임 방법</div>
+    <div class="hl"><b>이동</b> 화면을 누른 채 끌기</div>
+    <div class="hl sm2">컴퓨터에서는 방향키로 움직여요</div>
+    <div class="hl"><b>분열</b> 설탕을 먹으면 대장균이 <b>2배</b>!</div>
+    <div class="hl"><b>피하기</b> <span class="bad">박테리오신 · 항생제 · 아메바</span></div>
+    <div class="hl sm2">한 번이라도 닿으면 끝이에요</div>
+    <div class="hl"><b>점수</b> 버틴 시간 + 분열 횟수</div>
+    <div class="hl sm2"><span style="color:#d9a066">흑설탕</span>은 점수 3배</div>
+    <div class="hl sm2">아슬아슬 피하기 · 물리치기 보너스</div>
+    <div class="hl"><b>아이템</b> 가끔 나오는 빛나는 캡슐</div>
+    <div class="items">
+      <div class="it"><canvas data-k="tox" width="64" height="64"></canvas><div><b style="color:#a8ff3e">독소 방출</b><span>5초 무적, 닿는 적을 물리쳐요</span></div></div>
+      <div class="it"><canvas data-k="shield" width="64" height="64"></canvas><div><b style="color:#e8f4ff">협막 방패</b><span>공격을 한 번 막아 줘요</span></div></div>
+      <div class="it"><canvas data-k="clear" width="64" height="64"></canvas><div><b style="color:#ffb347">단백질 분해효소</b><span>박테리오신을 모두 없애요</span></div></div>
+      <div class="it"><canvas data-k="pili" width="64" height="64"></canvas><div><b style="color:#7fd4ff">포도당 수송체</b><span>8초 동안 가까운 설탕을 빨아들여요</span></div></div>
+    </div>
+  </div>
+  <button class="big" id="howClose">닫기</button>
+</div></div>
+
+<div class="scr" id="pauseScr" style="background:rgba(4,12,18,.78)"><div class="card">
+  <div class="ptitle">일시정지</div>
+  <div class="sub" id="pInfo" style="margin-top:8px"></div>
+  <button class="big" id="resumeBtn">계속하기</button>
+  <button class="big sec" id="quitBtn" style="font-size:19px;margin-top:6px">그만하기</button>
+  <div class="note">계속하기를 누르면 3초 뒤에 다시 시작해요.</div>
+</div></div>
+
+<div class="scr" id="over"><div class="card">
+  <div class="why" id="oWhy"></div>
+  <div class="panel recbox"><div class="ptab">이번 판 기록</div>
+    <div class="res px" id="oS">0</div>
+    <div class="stats">
+      <div class="st"><span>분열 횟수</span><div class="v"><b id="oG">0</b><i>번</i></div></div>
+      <div class="st"><span>늘어난 대장균</span><div class="v"><b id="oN">1</b><i>마리</i></div></div>
+      <div class="st"><span>버틴 시간</span><div class="v"><b id="oT">0초</b></div></div>
+    </div>
+    <div class="best" id="oBest"></div>
+  </div>
+  <button class="big rank" id="rankBtn" style="display:none">랭킹 등록</button>
+  <div class="rankmsg" id="rankMsg"></div>
+  <div class="row2"><button class="big" id="againBtn">다시 하기</button><button class="big sec" id="homeBtn">처음으로</button></div>
+  <div class="links" style="margin-top:4px"><a id="rankLink2" href="ranking.html">랭킹 보기</a></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+// 게임 세계는 화면 크기와 상관없이 항상 같은 크기(접시 반지름 200)예요. 화면에는 크기에 맞춰 확대·축소해서 그려요.
+const R=200,CX=0,CY=0;let W,H,DPR,SR,SCX,SCY,S,JX,JY,JR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);
+  // 위: 점수판, 가운데: 접시, 아래: 조이스틱
+  SR=Math.max(90,Math.min(W*.46,(H-70-170)/2));SCX=W/2;SCY=70+SR+8;S=SR/R;JR=Math.min(58,W*.15);JX=W/2;JY=Math.min(H-JR-24,Math.max(SCY+SR+JR+26,(SCY+SR+H)/2));}
+addEventListener('resize',resize);resize();
+
+/* ---------- 입력: 조이스틱(휴대폰) / 방향키(PC) ----------
+   조이스틱은 화면을 누른 채 끌면 그 방향·세기로 움직여요. 방향키도 같은 최고 속도라 유불리가 없어요. */
+let keys={},joy={id:null,x:0,y:0,bx:0,by:0};
+addEventListener('keydown',e=>{keys[e.key]=1;if(e.key.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>{keys[e.key]=0;});
+// 반응 좋은 조이스틱: 누른 곳이 중심이 되고, 손가락이 멀리 가면 중심이 따라와요(반대로 꺾을 때 짧게 움직여도 바로 방향 전환).
+// 조금만 밀어도(반지름의 32%) 최고 속도예요. 중심이 손가락을 가까이 따라와서, 반대로 꺾을 때도 짧게 움직이면 바로 돌아요.
+const FULL=.32,DEAD=.05,FOLLOW=.40;
+function joyAt(e){
+  let dx=e.clientX-joy.bx,dy=e.clientY-joy.by,d=Math.hypot(dx,dy);const lim=JR*FOLLOW;
+  if(d>lim){joy.bx+=dx/d*(d-lim);joy.by+=dy/d*(d-lim);dx=e.clientX-joy.bx;dy=e.clientY-joy.by;d=lim;}
+  const m=d/JR,mm=m<DEAD?0:Math.min(1,(m-DEAD)/(FULL-DEAD));joy.x=d?dx/d*mm:0;joy.y=d?dy/d*mm:0;joy.kx=dx;joy.ky=dy;
+}
+/* 화면 어디를 눌러도(위쪽 점수판 줄 빼고) 그 자리가 조이스틱 중심이 돼요.
+   두 손가락: 쓰던 손가락을 떼도 다른 손가락이 눌려 있으면 그 손가락으로 바로 이어서 조작해요.
+   손가락 움직임은 빠짐없이(중간 기록까지) 읽어서 방향이 늦게 따라오지 않아요. */
+const downs=new Map();
+function joyStart(id,x,y){joy.id=id;joy.bx=x;joy.by=y;joy.fx=x;joy.fy=y;joyAt({clientX:x,clientY:y});}
+cv.addEventListener('pointerdown',e=>{if(state!=='play'&&state!=='resume')return;if(e.clientY<64)return;
+  downs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  if(joy.id===null)joyStart(e.pointerId,e.clientX,e.clientY);});
+cv.addEventListener('pointermove',e=>{const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];const last=evs.length?evs[evs.length-1]:e;
+  if(downs.has(e.pointerId))downs.set(e.pointerId,{x:last.clientX,y:last.clientY});
+  if(e.pointerId===joy.id){for(const c of (evs.length?evs:[e]))joyAt(c);joy.fx=last.clientX;joy.fy=last.clientY;}});
+const joyEnd=e=>{downs.delete(e.pointerId);if(e.pointerId===joy.id){joy.id=null;joy.x=0;joy.y=0;joy.kx=0;joy.ky=0;
+  if(downs.size&&(state==='play'||state==='resume')){const [id,p]=[...downs][downs.size-1];joyStart(id,p.x,p.y);}}};
+cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
+/* 조작 방식 (시작 화면에서 고르고, 이 기기에 기억돼요)
+   analog: 미는 만큼 속도가 변하는 조이스틱
+   dir8  : 조금만 밀어도 최고 속도, 방향은 8방향 중 가장 가까운 쪽 (키보드 느낌) */
+let ctlMode='analog';try{ctlMode=localStorage.getItem('ecCtl')||'analog';}catch(_){}if(ctlMode!=='dir8')ctlMode='analog';
+const CTL_NOTE={analog:'조이스틱을 조금만 밀면 천천히, 끝까지 밀면 빠르게 움직여요.',dir8:'조금만 밀어도 최고 속도! 방향은 8방향으로 딱 맞춰져요.'};
+function setCtl(m){ctlMode=m;try{localStorage.setItem('ecCtl',m);}catch(_){}document.querySelectorAll('.ctlsel button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('ctlNote').textContent=CTL_NOTE[m];}
+let snapA=null;   /* 8방향: 두 방향 경계에서 왔다 갔다 떨리지 않게, 지금 방향에서 확실히(약 30도) 벗어나야 바뀌어요 */
+const snap8=(x,y)=>{const raw=Math.atan2(y,x),step=Math.PI/4;let a=Math.round(raw/step)*step;
+  if(snapA!==null){let df=Math.atan2(Math.sin(raw-snapA),Math.cos(raw-snapA));if(Math.abs(df)<step*.5+.13)a=snapA;}snapA=a;return {x:Math.cos(a),y:Math.sin(a)};};
+function readStick(){
+  if(window.botTilt)return window.botTilt;
+  let x=0,y=0;
+  if(joy.id!==null){
+    if(ctlMode==='dir8'){const d=Math.hypot(joy.kx||0,joy.ky||0);if(d>JR*.1){const v=snap8(joy.kx,joy.ky);x=v.x;y=v.y;}else snapA=null;}
+    else{x=joy.x;y=joy.y;}}
+  else{if(keys.ArrowLeft||keys.a)x-=1;if(keys.ArrowRight||keys.d)x+=1;if(keys.ArrowUp||keys.w)y-=1;if(keys.ArrowDown||keys.s)y+=1;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}}
+  return {x,y};
+}
+/* ---------- 소리 ---------- */
+let ac=null;function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
+function tone(f,d,type='square',v=.05,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}
+
+/* ---------- 게임 ----------
+   한 마리 대장균이 설탕을 먹을 때마다 분열(세대 +1, 수 ×2)해요.
+   세대가 오를수록 공격이 빨라지고 많아져요. 어떤 공격이든 한 번 닿으면 끝. */
+const PR=7;   // 대장균 판정 반지름(그림보다 작게, 억울하지 않게)
+const SUGAR_PT=200,QUICK_T=1.8,GOLD_PT=600,GOLD_LIFE=5,GOLD_EVERY=10;   // 흑설탕: 10번째 분열마다 나와요. 600점, 5초 안에 못 먹으면 보통 설탕이 돼요   // 빠른 분열: 설탕이 생긴 지 1.8초 안에 먹어야 보너스   // 분열(설탕) 한 번 점수: 고정
+let score=0,nearN=0,fastN=0,goldN=0,floats=[];
+/* ---------- 아이템 ----------
+   pili   포도당 수송체: 8초 동안 가까운 설탕(PILI_R 안)을 빨아들여요 (세포막의 포도당 통로)
+   tox    독소 방출: 5초 동안 무적, 부딪힌 박테리오신은 부서지고 점수 (아메바·항생제도 안전)
+   shield 협막 방패: 한 번 맞아도 버팀 (깨지면 1초 무적)
+   clear  단백질 분해효소: 화면의 박테리오신(단백질 독소)을 모두 분해 */
+const ITEMS={tox:{name:'독소 방출',c:'#a8ff3e',dur:5},shield:{name:'협막 방패',c:'#e8f4ff',dur:0},clear:{name:'단백질 분해효소',c:'#ffb347',dur:0},pili:{name:'포도당 수송체',c:'#7fd4ff',dur:8}};
+const PILI_R=62;   // 포도당 수송체: 대장균 몸길이의 약 2.8배 거리 안의 설탕을 빨아들여요
+const TOX_PT=40,AMO_PT=100,AMO_RE=8;let wbcRe=[];   // 아메바 격퇴 100점, 8초 뒤 다시 등장   // 독소 중 박테리오신 부수기 40점, 아메바 때리기 100점(독소 한 번에 마리당 1번)
+let phages=[],tPhage=0,banner=null,rings=[],seenPhage=false;
+let toxEnd=0,pulse=null,item=null,tItem=12,fx={tox:0,shield:false,pili:0},inv=0,itemN=0;
+let state='menu',me={x:0,y:0,vx:0,vy:0,a:0},gen=0,time=0,sugar=null,shots=[],zones=[],wbcs=[],kids=[],parts=[],tShot=0,tZone=0,shake=0,deadT=0,flash=0;
+const pop=()=>2**gen;
+/* 난이도용 세대(eg): 초반 25세대는 2배 빠르게 지나가고(25세대 = 예전 50세대), 25~100세대는 조금 천천히 오르다 100세대부터는 예전과 같아요 */
+const EG_FAST=25,EG_JOIN=100;
+function eg(){return gen<=EG_FAST?gen*2:gen<EG_JOIN?gen+EG_FAST*(1-(gen-EG_FAST)/(EG_JOIN-EG_FAST)):gen;}
+const PH_GEN=60,PH_GEN2=100;   // 박테리오파지: 60세대부터 1마리, 100세대부터 2마리 (예전 100·140세대)
+function diff(){return 1+eg()*.025+time*.00125;}   // 난이도: 세대와 시간에 따라 올라가요
+function start(){
+  audio();joy={id:null,x:0,y:0,bx:0,by:0};downs.clear();snapA=null;
+  score=0;nearN=0;fastN=0;goldN=0;floats=[];wbcRe=[];toxEnd=0;pulse=null;item=null;tItem=12;fx={tox:0,shield:false,pili:0};inv=0;itemN=0;
+  me={x:CX,y:CY,vx:0,vy:0,a:-1.57};gen=0;time=0;shots=[];zones=[];wbcs=[];kids=[];parts=[];tShot=2;tZone=3;shake=0;flash=0;phages=[];tPhage=0;banner=null;rings=[];seenPhage=false;
+  sugar=null;sugar0T=.35;state='resume';resumeT=1.8;$('pauseBtn').style.visibility='hidden';$('pauseScr').classList.remove('show');runStart();   // 3·2·1 뒤에 시작해요
+  $('menu').classList.remove('show');$('over').classList.remove('show');$('hud').style.display='flex';
+  hud();
+}
+function inDish(x,y,m){return Math.hypot(x-CX,y-CY)<R-m;}
+function placeSugar(){
+  let ns=null;
+  for(let k=0;k<60;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-26),x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;
+    const far=Math.hypot(x-me.x,y-me.y);if(far>R*.55&&far<R*1.4&&!zones.some(z=>Math.hypot(x-z.x,y-z.y)<z.r+14)){ns={x,y,t:0};break;}}
+  sugar=ns||{x:CX,y:CY,t:0};
+  if((gen+1)%GOLD_EVERY===0){sugar.gold=true;[1319,1568,2093].forEach((f,i)=>setTimeout(()=>tone(f,.06,'triangle',.035),i*70));}
+}
+// 큰 수는 만·억·조·경 단위로 줄여요 (예: 65,536 → 6.6만, 1,048,576 → 105만)
+function short(n){const U=[[1e48,'극'],[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']];for(const [v,u] of U)if(n>=v){const x=n/v;return (x<10?x.toFixed(1).replace(/\.0$/,''):Math.round(x).toLocaleString())+u;}return n.toLocaleString();}
+function drawFx(){const B=$('fxbar');let h='';
+  if(fx.tox>0){const w=fx.tox<1.5;h+=`<div class="fxc${w?' end':''}" style="background:${w?'#ff6b7a':ITEMS.tox.c}">${w?'독소 곧 끝!':'독소 방출'} ${Math.ceil(fx.tox)}초<i style="width:${fx.tox/ITEMS.tox.dur*100}%"></i></div>`;}
+  if(fx.shield)h+=`<div class="fxc" style="background:${ITEMS.shield.c}">협막 방패</div>`;
+  if(fx.pili>0)h+=`<div class="fxc" style="background:${ITEMS.pili.c}">포도당 수송체 ${Math.ceil(fx.pili)}초<i style="width:${fx.pili/ITEMS.pili.dur*100}%"></i></div>`;
+  if(B._h!==h){B.innerHTML=h;B._h=h;}}
+function hud(){drawFx();$('hG').textContent=gen;$('hN').textContent=short(pop());$('hS').textContent=Math.floor(score).toLocaleString();}
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
+// 작은 글씨로 대장균 위에 잠깐 떠올라요 (화면을 가리지 않게)
+function floatTxt(x,y,t,c){floats.push({x,y,t:0,txt:t,c:c||'#c6ff6b'});}
+function addScore(n,x,y,t,c){score+=n;if(t)floatTxt(x,y,t,c);bump('hS');}
+function divide(){
+  gen++;
+  // 분열 점수: 세대가 높을수록 커요. 설탕이 생긴 지 3초 안에 먹으면 '빠른 분열' 보너스
+  const quick=sugar&&sugar.t<QUICK_T,gold=sugar&&sugar.gold;
+  if(gold){addScore(GOLD_PT,me.x,me.y-18,`흑설탕! +${GOLD_PT}`,'#ffcf8a');goldN++;
+    rings.push({x:me.x,y:me.y,t:0,life:.5,r0:10,r1:58,c:'200,130,70'});for(let i=0;i<22;i++){const b=Math.random()*6.283,v=80+Math.random()*160;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.6,c:i%2?'#b5703a':'#ffe2b8'});}
+    [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.1,'triangle',.05),i*60));}
+  else addScore(SUGAR_PT,me.x,me.y-18,`분열! +${SUGAR_PT}`);
+  if(quick){fastN++;setTimeout(()=>addScore(50,me.x,me.y-34,'빠른 분열 +50','#9fe8ff'),120);}
+  hud();bump('hN');
+  // 딸세포가 잠깐 떨어져 나갔다 사라져요 (장식, 금방 사라져요)
+  const a=Math.random()*6.283;kids.push({x:me.x,y:me.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,a:me.a+1.57,t:0});
+  for(let i=0;i<14;i++){const b=Math.random()*6.283,v=60+Math.random()*120;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.45,c:i%2?'#c6ff6b':'#ffffff'});}
+  rings.push({x:me.x,y:me.y,t:0,life:.35,r0:8,r1:30,c:'198,255,107'});   // 화면 전체 대신 대장균 주변만 살짝 빛나요
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.08,'square',.045),i*45));
+  placeSugar();
+}
+function placeItem(){
+  const keys=Object.keys(ITEMS),k=keys[Math.floor(Math.random()*keys.length)];
+  for(let n=0;n<40;n++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-30),x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;
+    if(Math.hypot(x-me.x,y-me.y)>R*.45&&(!sugar||Math.hypot(x-sugar.x,y-sugar.y)>40)){item={k,x,y,t:0};return;}}
+}
+function takeItem(){
+  const k=item.k,I=ITEMS[k];item=null;itemN++;
+  if(k==='tox'){fx.tox=I.dur;toxId++;}else if(k==='shield')fx.shield=true;else if(k==='pili')fx.pili=I.dur;
+  else if(k==='clear'){ // 보라색 충격파가 대장균에서 접시 끝까지 퍼지며, 닿는 박테리오신을 하나씩 터뜨려요
+    pulse={x:me.x,y:me.y,t:0,n:0};for(const s of shots)s.doom=1;
+    tone(180,.5,'sawtooth',.05,900);flash=.18;}
+  floatTxt(me.x,me.y-20,I.name+'!',I.c);[880,1175].forEach((f,i)=>setTimeout(()=>tone(f,.07,'square',.04),i*60));drawFx();
+}
+function aimShot(){
+  // 박테리오신: 접시 가장자리의 경쟁 세균이 경고 표시 뒤, 대장균이 있던 곳(+약간 앞)을 향해 쏘는 단백질 독소
+  const a=Math.random()*6.283,x=CX+Math.cos(a)*(R+6),y=CY+Math.sin(a)*(R+6);
+  const lead=.12+Math.random()*.2,tx=me.x+me.vx*lead+(Math.random()-.5)*56,ty=me.y+me.vy*lead+(Math.random()-.5)*56;
+  const d=Math.hypot(tx-x,ty-y)||1,sp=110+15*diff();
+  shots.push({x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp,warn:.55,t:0,r:6});tone(880,.04,'square',.02);
+}
+function addZone(){
+  // 항생제: 바닥에 경고 원이 깜빡인 뒤 잠시 독성 구역이 돼요
+  const r=22+Math.random()*16+Math.min(26,eg()*.5),near=Math.random()<.5;
+  let x,y;for(let k=0;k<20;k++){const a=Math.random()*6.283,rr=near?60+Math.random()*80:Math.sqrt(Math.random())*(R-r);
+    x=(near?me.x:CX)+Math.cos(a)*rr;y=(near?me.y:CY)+Math.sin(a)*rr;if(inDish(x,y,r*.4))break;}
+  zones.push({x,y,r,t:0,warn:1.0,life:2.2});
+}
+/* 박테리오파지 (60세대~): 경고 문구 + 착지 그림자 → '쾅' 떨어진 뒤 '쿵쿵쿵' 뛰며 접시를 지나가요.
+   하늘에 떠 있을 땐 안전하고, 땅에 닿는 순간만 위험해요. 다음 착지 자리에 그림자가 미리 보여요. */
+const PH_R=15,PH_WARN=1.3,PH_DROP=.28,PH_HOP=.52,PH_STEP=56;
+function addPhage(){
+  let x=me.x+me.vx*.25,y=me.y+me.vy*.25;const d=Math.hypot(x-CX,y-CY);if(d>R-24){x=CX+(x-CX)/d*(R-24);y=CY+(y-CY)/d*(R-24);}
+  phages.push({x,y,tx:x,ty:y,sx:x,sy:y,ph:'warn',t:0,hops:0,dx:0,dy:0,z:200,sq:0,a:0});
+  tone(330,.12,'square',.04);setTimeout(()=>tone(330,.12,'square',.04),180);
+}
+function phLand(p){
+  p.x=p.tx;p.y=p.ty;p.z=0;p.sq=1;
+  const big=p.hops===0;shake=Math.max(shake,big?.22:.08);
+  tone(big?90:130,big?.28:.12,'sawtooth',big?.07:.05,big?40:70);
+  rings.push({x:p.x,y:p.y,t:0,life:big?.4:.28,r0:6,r1:big?42:28,c:'255,95,210'});
+  for(let i=0;i<(big?16:8);i++){const b=Math.random()*6.283,v=50+Math.random()*(big?140:80);parts.push({x:p.x,y:p.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.35,c:i%2?'#ff5fd2':'#ffd6f3'});}
+  const dd=Math.hypot(p.x-me.x,p.y-me.y);
+  if(state==='play'){if(dd<PH_R+PR-2)hit('박테리오파지에 감염됐어요!');
+    else if(dd<PH_R+PR+16){nearN++;addScore(30,me.x,me.y-20,'아슬아슬! +30','#ffd23f');}}
+  // 다음 착지 자리: 지나가던 방향을 유지하되 대장균 쪽으로 조금씩 꺾여요
+  const ax=me.x-p.x,ay=me.y-p.y,al0=Math.hypot(ax,ay),al=al0||1;
+  if(big){if(al0<4){const r=Math.random()*6.283;p.dx=Math.cos(r);p.dy=Math.sin(r);}else{p.dx=ax/al;p.dy=ay/al;}}
+  else if(p.hops<6){p.dx=p.dx*.8+ax/al*.2;p.dy=p.dy*.8+ay/al*.2;const l=Math.hypot(p.dx,p.dy)||1;p.dx/=l;p.dy/=l;}
+  p.hops++;p.sx=p.x;p.sy=p.y;p.tx=p.x+p.dx*PH_STEP;p.ty=p.y+p.dy*PH_STEP;p.ph='hop';p.t=0;
+}
+function updPhages(dt){
+  if(gen>=PH_GEN){
+    if(!seenPhage){seenPhage=true;banner={t:0,txt:'새로운 위협: 박테리오파지!',sub:'그림자가 보이면 피하세요',c:'#ff5fd2'};tPhage=2.2;}
+    tPhage-=dt;if(tPhage<=0&&phages.length<(gen>=PH_GEN2?2:1)){addPhage();tPhage=Math.max(5,10-(gen-PH_GEN)*.04)+Math.random()*2;}}
+  for(const p of phages){p.t+=dt;p.sq=Math.max(0,p.sq-dt*5);
+    if(p.ph==='warn'){if(p.t>=PH_WARN){p.ph='drop';p.t=0;}}
+    else if(p.ph==='drop'){const u=Math.min(1,p.t/PH_DROP);p.z=200*(1-u*u);if(u>=1)phLand(p);}
+    else if(p.ph==='hop'){const u=Math.min(1,p.t/PH_HOP);p.x=p.sx+(p.tx-p.sx)*u;p.y=p.sy+(p.ty-p.sy)*u;p.z=Math.sin(u*Math.PI)*34;
+      if(u>=1){if(Math.hypot(p.tx-CX,p.ty-CY)>R+10){p.dead=1;}else phLand(p);}
+      else if(Math.hypot(p.tx-CX,p.ty-CY)>R+10&&u>.5)p.fade=(u-.5)*2;}}
+  phages=phages.filter(p=>!p.dead);
+}
+function addWbc(){const a=Math.random()*6.283;wbcs.push({x:CX+Math.cos(a)*(R-14),y:CY+Math.sin(a)*(R-14),vx:0,vy:0,r:15,t:0,sp:.8});}   /* sp: 나타나는 0.8초 동안은 흐릿하고 닿아도 안전 */
+function hit(why,src){
+  if(fx.tox>0){ // 독소 방출 중: 부딪힌 박테리오신은 부서지고 점수
+    if(src&&src.kind==='shot'&&!src.dead){src.dead=1;addScore(TOX_PT,me.x,me.y-22,`+${TOX_PT}`,'#a8ff3e');for(let i=0;i<8;i++){const b=Math.random()*6.283,v=50+Math.random()*90;parts.push({x:src.x,y:src.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.4,c:'#a8ff3e'});}tone(980,.05,'square',.035);}
+    return;}
+  if(inv>0)return;
+  if(fx.shield){fx.shield=false;inv=1;shake=.2;tone(500,.15,'triangle',.06,180);
+    for(let i=0;i<18;i++){const b=Math.random()*6.283,v=80+Math.random()*120;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.5,c:'#e8f4ff'});}
+    floatTxt(me.x,me.y-22,'협막이 막았어요!','#e8f4ff');if(src&&src.kind==='shot')src.dead=1;drawFx();return;}
+  die(why);
+}
+/* ---------- 일시정지 ----------
+   일시정지 중에는 시간이 완전히 멈춰요. 계속하기를 누르면 3·2·1 뒤에 다시 움직여요(갑자기 맞지 않게).
+   다른 앱으로 넘어가거나 화면이 꺼지면 자동으로 멈춰요. */
+let resumeT=0,sugar0T=0,toxId=0;   /* sugar0T: 첫 설탕은 3·2·1이 끝나고 0.35초 뒤에 나와요 / toxId: 독소 한 번마다 아메바 점수는 마리당 1번 */
+function pauseGame(){
+  if(state!=='play'&&state!=='resume')return;
+  if(!AUD.pzStart)AUD.pzStart=Date.now();
+  state='pause';joy.id=null;joy.x=joy.y=joy.kx=joy.ky=0;keys={};downs.clear();
+  const t=Math.floor(time);$('pInfo').innerHTML=`분열 ${gen}번 · ${Math.floor(score).toLocaleString()}점 · ${Math.floor(t/60)}분 ${t%60}초`;
+  $('pauseScr').classList.add('show');$('pauseBtn').style.visibility='hidden';
+}
+function resumeGame(){if(state!=='pause')return;audio();if(AUD.pzStart){AUD.pz+=Date.now()-AUD.pzStart;AUD.pzStart=0;}$('pauseScr').classList.remove('show');state='resume';resumeT=1.8;tone(660,.06,'square',.04);}
+function quitGame(){if(state!=='pause')return;   // 그만하기: 결과창 없이 바로 처음 화면으로
+  $('pauseScr').classList.remove('show');state='menu';AUD.idP=null;showBest();shots=[];zones=[];wbcs=[];phages=[];kids=[];parts=[];rings=[];floats=[];banner=null;pulse=null;item=null;sugar=null;
+  $('hud').style.display='none';$('ctl').style.display='none';$('fxbar').innerHTML='';$('fxbar')._h='';$('menu').classList.add('show');}
+function die(why){
+  if(state!=='play')return;state='dead';deadT=0;shake=.4;
+  for(let i=0;i<40;i++){const b=Math.random()*6.283,v=40+Math.random()*200;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.8,c:i%3?'#7fe36b':'#ff6b7a'});}
+  tone(260,.45,'sawtooth',.06,60);
+  $('hud').style.display='none';$('ctl').style.display='none';$('pauseScr').classList.remove('show');$('fxbar').innerHTML='';$('fxbar')._h='';
+  $('oWhy').textContent=why;$('oS').textContent=Math.floor(score).toLocaleString()+'점';$('oG').textContent=gen;$('oN').textContent=short(pop());
+  const t=Math.floor(time);$('oT').textContent=(t>=60?Math.floor(t/60)+'분 ':'')+(t%60)+'초';
+  runEnd();overRank();
+  setTimeout(()=>$('over').classList.add('show'),800);
+}
+function update(dt){
+  time+=dt;const D=diff();
+  const st=readStick(),SPD=245,k=Math.min(1,dt*50);   // 입력한 속도로 약 0.02초(화면 한두 프레임) 만에 바뀌어요
+  me.vx+=(st.x*SPD-me.vx)*k;me.vy+=(st.y*SPD-me.vy)*k;
+  me.x+=me.vx*dt;me.y+=me.vy*dt;
+  if(Math.hypot(me.vx,me.vy)>20){const df=((Math.atan2(me.vy,me.vx)-me.a+Math.PI*3)%(Math.PI*2))-Math.PI;me.a+=df*Math.min(1,dt*8);}
+  // 접시 벽: 부딪히면 튕겨요 (벽은 안전)
+  const dc=Math.hypot(me.x-CX,me.y-CY),lim=R-10;
+  if(dc>lim){const nx=(me.x-CX)/dc,ny=(me.y-CY)/dc;me.x=CX+nx*lim;me.y=CY+ny*lim;const vn=me.vx*nx+me.vy*ny;if(vn>0){me.vx-=vn*nx;me.vy-=vn*ny;}}
+  // 설탕
+  if(!sugar&&sugar0T>0){sugar0T-=dt;if(sugar0T<=0)placeSugar();}
+  if(sugar&&sugar.gold&&sugar.t>GOLD_LIFE){sugar.gold=false;floatTxt(sugar.x,sugar.y-14,'보통 설탕이 됐어요','#c9a27a');}
+  if(fx.pili>0){fx.pili-=dt;if(fx.pili<=0){fx.pili=0;floatTxt(me.x,me.y-24,'수송체 끝','#7fd4ff');}}
+  if(sugar&&fx.pili>0){const dx=me.x-sugar.x,dy=me.y-sugar.y,d=Math.hypot(dx,dy)||1;   /* 포도당 수송체: 범위 안에 들어온 설탕이 빙글 돌며 빨려 들어와요 */
+    if(d<PILI_R||sugar.pull){if(!sugar.pull){sugar.pull=1;tone(1400,.05,'square',.03);}const v=Math.min(d,(220+(PILI_R-Math.min(d,PILI_R))*6)*dt),sw=Math.min(1,d/PILI_R)*160*dt;sugar.x+=dx/d*v-dy/d*sw;sugar.y+=dy/d*v+dx/d*sw;}}
+  if(sugar){sugar.t+=dt;if(Math.hypot(sugar.x-me.x,sugar.y-me.y)<PR+11)divide();}
+  // 아이템: 18~26초마다 하나, 6초 안에 안 먹으면 사라져요
+  if(inv>0)inv-=dt;
+  if(fx.tox>0){const before=fx.tox;fx.tox-=dt;
+    // 끝나기 1.5초 전부터 0.5초마다 경고음, 끝나는 순간 '펑' + 0.6초 깜빡이는 보호 시간
+    for(const m of [1.5,1,.5])if(before>m&&fx.tox<=m)tone(660,.07,'square',.045);
+    if(fx.tox<=0){fx.tox=0;inv=.6;toxEnd=.45;tone(520,.35,'triangle',.06,140);floatTxt(me.x,me.y-24,'독소 끝!','#ff8b96');
+      for(let i=0;i<20;i++){const b=i/20*6.283;parts.push({x:me.x,y:me.y,vx:Math.cos(b)*160,vy:Math.sin(b)*160,t:0,life:.4,c:'#7a8a6a'});}}}
+  if(toxEnd>0)toxEnd-=dt;
+  tItem-=dt;if(tItem<=0&&!item){placeItem();tItem=18+Math.random()*8;}
+  if(item){item.t+=dt;if(item.t>6)item=null;else if(Math.hypot(item.x-me.x,item.y-me.y)<PR+14)takeItem();}
+  // 공격 생성
+  tShot-=dt;if(tShot<=0){aimShot();if(eg()>=30&&Math.random()<.2)aimShot();tShot=Math.max(.7,3.2/D);}
+  tZone-=dt;if(tZone<=0&&eg()>=10){addZone();tZone=Math.max(2.2,8.5/D);}
+  const E=eg(),wantW=E<15?0:Math.min(3,1+Math.floor((E-15)/15));wbcRe=wbcRe.map(t=>t-dt).filter(t=>t>0);while(wbcs.length+wbcRe.length<wantW)addWbc();   /* 격퇴된 아메바는 다시 나올 때까지 빈자리 */
+  // 분해효소 충격파
+  if(pulse){pulse.t+=dt;const pr=pulse.t*620;
+    for(const s of shots){if(!s.doom||s.dead)continue;const d=Math.hypot(s.x-pulse.x,s.y-pulse.y);
+      if(d<pr){s.dead=1;
+        if(s.t>=s.warn){pulse.n++;addScore(20,s.x,s.y-8,'+20','#ffd9a0');tone(700+pulse.n*60,.05,'square',.03);
+          for(let i=0;i<12;i++){const b=Math.random()*6.283,v=60+Math.random()*120;parts.push({x:s.x,y:s.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.5,c:i%2?'#ffb347':'#ffffff'});}}}}
+    if(pulse.t>.75){if(pulse.n)floatTxt(me.x,me.y-30,`박테리오신 ${pulse.n}개 분해!`,'#ffb347');pulse=null;}}
+  // 박테리오신
+  for(const s of shots){s.t+=dt;if(s.t<s.warn)continue;s.x+=s.vx*dt;s.y+=s.vy*dt;
+    const dd=Math.hypot(s.x-me.x,s.y-me.y);
+    if(dd<PR+s.r){s.kind='shot';hit('박테리오신에 맞았어요!',s);continue;}
+    else if(dd<PR+s.r+13&&!s.near){s.near=1;s.close=1;}
+    else if(s.close&&dd>PR+s.r+24){s.close=0;nearN++;addScore(30,me.x,me.y-20,'아슬아슬! +30','#ffd23f');tone(1200,.05,'square',.03);}}
+  shots=shots.filter(s=>!s.dead&&(s.t<s.warn||Math.hypot(s.x-CX,s.y-CY)<R+30));
+  // 항생제
+  for(const z of zones){z.t+=dt;if(z.t>z.warn&&z.t<z.warn+z.life&&Math.hypot(z.x-me.x,z.y-me.y)<z.r+PR*.6)hit('항생제에 녹아 버렸어요!');}
+  zones=zones.filter(z=>z.t<z.warn+z.life+.3);
+  // 아메바: 세균을 감싸 삼켜 먹는 원생생물(실험실에서 대장균을 먹이로 키우기도 해요). 처음엔 느리지만 세대와 시간이 지날수록 점점 빨라져요(최대는 대장균보다 조금 느림). 서로 붙지 않고 퍼져서 쫓아와요
+  for(let i=0;i<wbcs.length;i++)for(let j=i+1;j<wbcs.length;j++){const a=wbcs[i],b=wbcs[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1,mn=a.r+b.r+34;
+    if(d<mn){const f=(mn-d)/d*.5;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f;}
+    if(d<mn*2){const g=(mn*2-d)/(mn*2)*90*dt;a.vx+=dx/d*g;a.vy+=dy/d*g;b.vx-=dx/d*g;b.vy-=dy/d*g;}}
+  for(const w of wbcs){w.t+=dt;if(w.sp>0)w.sp-=dt;const dx=me.x-w.x,dy=me.y-w.y,d=Math.hypot(dx,dy)||1,s=Math.min(185,34+eg()*1.6+time*.175);
+    if(w.stun>0){w.stun-=dt;w.hitT=Math.max(0,(w.hitT||0)-dt);w.vx*=Math.pow(.04,dt);w.vy*=Math.pow(.04,dt);
+      const wd=Math.hypot(w.x-CX,w.y-CY);if(wd>R-w.r){const nx=(w.x-CX)/wd,ny=(w.y-CY)/wd;w.x=CX+nx*(R-w.r);w.y=CY+ny*(R-w.r);const vn=w.vx*nx+w.vy*ny;if(vn>0){w.vx-=1.6*vn*nx;w.vy-=1.6*vn*ny;}}}
+    else w.vx+=(dx/d*s-w.vx)*dt*1.2;w.life=(w.life||0)+dt;if(!(w.stun>0))w.vy+=(dy/d*s-w.vy)*dt*1.2;w.x+=w.vx*dt;w.y+=w.vy*dt;
+    if(d<w.r+PR-2&&!(w.stun>0)&&!(w.sp>0)){
+      if(fx.tox>0&&state==='play'){ // 독소에 닿은 아메바: 터져서 사라지고, AMO_RE초 뒤 접시 가장자리에서 다시 나와요
+        w.dead=1;wbcRe.push(AMO_RE);addScore(AMO_PT,me.x,me.y-22,`아메바 격퇴 +${AMO_PT}`,'#a8ff3e');tone(200,.25,'sawtooth',.05,60);shake=Math.max(shake,.12);
+        rings.push({x:w.x,y:w.y,t:0,life:.4,r0:8,r1:40,c:'217,204,255'});
+        for(let i=0;i<20;i++){const b=Math.random()*6.283,v=50+Math.random()*130;parts.push({x:w.x,y:w.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.5,c:i%3?'#d9ccff':'#a8ff3e'});}
+        continue;}
+      hit('아메바에게 잡아먹혔어요!');if(inv>0&&state==='play'){ // 협막 방패 등으로 무적일 때: 튕겨 나가며 잠깐 어지러워요
+      w.vx=-dx/d*360;w.vy=-dy/d*360;w.stun=.9;w.hitT=.25;tone(240,.12,'square',.04,120);
+      for(let i=0;i<10;i++){const b=Math.random()*6.283,v=40+Math.random()*80;parts.push({x:w.x,y:w.y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.4,c:'#a8ff3e'});}}}}
+  wbcs=wbcs.filter(w=>!w.dead);
+  updPhages(dt);
+  for(const k of kids){k.t+=dt;k.x+=k.vx*dt;k.y+=k.vy*dt;k.vx*=.95;k.vy*=.95;k.a+=dt*2;}kids=kids.filter(k=>k.t<.55);
+  for(const f of floats){f.t+=dt;f.y-=28*dt;}floats=floats.filter(f=>f.t<.75);
+  score+=10*dt;hud();   // 버틴 시간: 1초에 10점
+}
+/* ---------- 그리기 ---------- */
+function drawDish(){
+  ctx.save();ctx.translate(CX,CY);
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,R*.08,R+16,R+14,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#bfe8ef';ctx.beginPath();ctx.arc(0,0,R+12,0,6.283);ctx.fill();
+  ctx.fillStyle='#8fc7d2';ctx.beginPath();ctx.arc(0,0,R+5,0,6.283);ctx.fill();
+  const g=ctx.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);g.addColorStop(0,'#f6e7a8');g.addColorStop(1,'#d9bf6a');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R-8,3.6,4.8);ctx.stroke();
+  ctx.restore();
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill();}
+function drawCell(x,y,a,s,alpha){
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(x,y);ctx.rotate(a);
+  ctx.fillStyle='#0b2a20';rr(-11*s,-6*s,22*s,12*s,6*s);
+  ctx.fillStyle='#7fe36b';rr(-9.2*s,-4.3*s,18.4*s,8.6*s,4.3*s);
+  ctx.fillStyle='rgba(255,255,255,.55)';rr(-6*s,-3.2*s,7*s,1.8*s,.9*s);
+  ctx.strokeStyle='#2f9e6e';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-3.5*s,1*s);ctx.quadraticCurveTo(0,-1.4*s,3.5*s,1*s);ctx.stroke();
+  // 꼬리(편모)
+  ctx.strokeStyle='#0b2a20';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-11*s,0);for(let i=1;i<=6;i++)ctx.lineTo(-11*s-i*2.6*s,Math.sin(time*18+i)*2.2*s);ctx.stroke();
+  ctx.restore();
+}
+function drawItem(it,g){g=g||ctx;
+  const I=ITEMS[it.k],blink=it.t>4&&Math.floor(it.t*8)%2,s=1+Math.sin(it.t*6)*.08;if(blink)return;
+  g.save();g.translate(it.x,it.y);g.scale(s,s);
+  const gr=g.createRadialGradient(0,0,2,0,0,24);gr.addColorStop(0,I.c);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.globalAlpha=.55;g.beginPath();g.arc(0,0,24,0,6.283);g.fill();g.globalAlpha=1;
+  g.fillStyle='#0b1f2a';g.beginPath();g.arc(0,0,13,0,6.283);g.fill();g.fillStyle=I.c;g.beginPath();g.arc(0,0,10.5,0,6.283);g.fill();
+  if(it.k==='tox'){for(let i=0;i<3;i++){const ph=(it.t*1.4+i/3)%1;g.fillStyle=`rgba(168,255,62,${1-ph})`;g.beginPath();g.arc((i-1)*6,-12-ph*12,2+ph*1.5,0,6.283);g.fill();}}
+  g.strokeStyle='#0b1f2a';g.fillStyle='#0b1f2a';g.lineWidth=2.2;g.lineCap='round';
+  if(it.k==='tox'){ // 독 방울 + 기포
+    g.fillStyle='#3a1a5a';g.beginPath();g.moveTo(0,-8);g.quadraticCurveTo(6,0,5,3);g.arc(0,3,5,0,Math.PI);g.quadraticCurveTo(-6,0,0,-8);g.fill();
+    g.fillStyle='#a8ff3e';g.beginPath();g.arc(-1.6,3.6,1.7,0,6.283);g.arc(1.8,1.2,1.1,0,6.283);g.fill();}
+  else if(it.k==='shield'){g.beginPath();g.moveTo(0,-6);g.lineTo(5,-3.5);g.lineTo(4,3);g.lineTo(0,6);g.lineTo(-4,3);g.lineTo(-5,-3.5);g.closePath();g.stroke();}
+  else if(it.k==='pili'){ // 세포막(두 줄) 사이의 통로로 설탕 알갱이가 들어가요
+    g.lineWidth=1.8;g.beginPath();g.moveTo(-7,-1);g.lineTo(-2.5,-1);g.moveTo(2.5,-1);g.lineTo(7,-1);g.moveTo(-7,2.5);g.lineTo(-2.5,2.5);g.moveTo(2.5,2.5);g.lineTo(7,2.5);g.stroke();
+    g.fillRect(-2.6,-3,1.6,7.5);g.fillRect(1,-3,1.6,7.5);g.fillStyle='#fff';g.fillRect(-1.4,-8,2.8,2.8);g.fillStyle='#0b1f2a';
+    g.beginPath();g.moveTo(-2,5.5);g.lineTo(2,5.5);g.lineTo(0,8);g.fill();}
+  else{ // 가위 (효소가 단백질을 잘라요)
+    g.beginPath();g.moveTo(-1,0);g.lineTo(6,-6);g.moveTo(1,0);g.lineTo(-6,-6);g.stroke();
+    g.lineWidth=1.8;g.beginPath();g.arc(-3.2,4,2.6,0,6.283);g.stroke();g.beginPath();g.arc(3.2,4,2.6,0,6.283);g.stroke();
+    g.beginPath();g.moveTo(-1,0);g.lineTo(-2.2,1.8);g.moveTo(1,0);g.lineTo(2.2,1.8);g.stroke();g.beginPath();g.arc(0,0,1,0,6.283);g.fill();}
+  g.restore();
+}
+function drawMeFx(){
+  if(fx.pili>0){ /* 포도당 수송체: 대장균 둘레에 은은한 흡수 원이 안쪽으로 물결쳐요 */
+    ctx.save();const warn=fx.pili<1.5&&Math.sin(time*30)<0;ctx.globalAlpha=warn?.4:1;
+    const gr=ctx.createRadialGradient(me.x,me.y,8,me.x,me.y,PILI_R);gr.addColorStop(0,'rgba(127,212,255,.28)');gr.addColorStop(1,'rgba(127,212,255,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(me.x,me.y,PILI_R,0,6.283);ctx.fill();
+    ctx.strokeStyle='rgba(127,212,255,.55)';ctx.lineWidth=1.5;for(let i=0;i<2;i++){const u=(time*.9+i*.5)%1,r=PILI_R*(1-u)+10*u;ctx.globalAlpha=(warn?.4:1)*(u<.15?u/.15:1)*(1-u*.6);ctx.beginPath();ctx.arc(me.x,me.y,r,0,6.283);ctx.stroke();}
+    ctx.restore();}
+  if(fx.shield){ctx.save();ctx.strokeStyle='rgba(232,244,255,.9)';ctx.fillStyle='rgba(200,230,255,.22)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(me.x,me.y,17+Math.sin(time*6)*1.2,0,6.283);ctx.fill();ctx.stroke();ctx.restore();}
+  if(fx.tox>0){ // 독소 방출: 초록 독기 + 보라 독 방울이 피어올라요. 끝나기 1.5초 전부터 빠르게 깜빡여요
+    const warn=fx.tox<1.5,on=!warn||Math.floor(fx.tox*(fx.tox<.5?16:8))%2;
+    if(on){ctx.save();const g=ctx.createRadialGradient(me.x,me.y,4,me.x,me.y,28);g.addColorStop(0,'rgba(168,255,62,.6)');g.addColorStop(.6,'rgba(120,60,180,.25)');g.addColorStop(1,'rgba(120,60,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(me.x,me.y,28,0,6.283);ctx.fill();
+      ctx.strokeStyle=warn?'rgba(255,107,122,.9)':'rgba(168,255,62,.8)';ctx.lineWidth=2;ctx.setLineDash([3,4]);ctx.lineDashOffset=-time*30;ctx.beginPath();ctx.arc(me.x,me.y,20,0,6.283);ctx.stroke();ctx.restore();}
+    if(Math.random()<.7){const b=Math.random()*6.283;parts.push({x:me.x+Math.cos(b)*12,y:me.y+Math.sin(b)*12,vx:Math.cos(b)*30,vy:Math.sin(b)*30-20,t:0,life:.45,c:Math.random()<.5?'#a8ff3e':'#9b5de5'});}}
+  if(toxEnd>0){ctx.save();const k=1-toxEnd/.45;ctx.strokeStyle=`rgba(255,107,122,${1-k})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(me.x,me.y,14+k*40,0,6.283);ctx.stroke();ctx.restore();}
+}
+function drawSugar(f){   // 보통 설탕(흰색) / 흑설탕(갈색, 같은 크기, 사라지기 1.5초 전부터 깜빡)
+  const g=f.gold,b=1+Math.sin(f.t*5)*.1,s=10*b*Math.min(1,f.t*5);
+  ctx.save();ctx.translate(f.x,f.y);
+  if(g&&GOLD_LIFE-f.t<1.5&&Math.sin(f.t*30)<0)ctx.globalAlpha=.45;
+  ctx.fillStyle=g?'rgba(150,90,40,.28)':'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(0,0,s*1.9,0,6.283);ctx.fill();
+  ctx.rotate(Math.sin(f.t*2)*.25);
+  ctx.fillStyle='#0b2a20';ctx.fillRect(-s-2,-s-2,2*s+4,2*s+4);
+  ctx.fillStyle=g?'#8a5228':'#fff';ctx.fillRect(-s,-s,2*s,2*s);ctx.fillStyle=g?'#6a3c1c':'#d8e6ea';ctx.fillRect(-s,s*.3,2*s,s*.7);ctx.fillRect(s*.3,-s,s*.7,2*s);
+  if(g){ctx.fillStyle='#c48a55';ctx.fillRect(-s*.7,-s*.7,s*.45,s*.45);}
+  ctx.restore();
+}
+function drawShot(s){
+  if(s.t<s.warn){ // 가장자리에 날아올 방향 경고
+    const k=s.t/s.warn,ang=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(ang);
+    { /* 쏘는 경쟁 세균 (접시 가장자리, 몸을 부르르 떨며 준비) */const j=Math.sin(s.t*40)*.8;ctx.save();ctx.translate(-12+j,0);ctx.rotate(Math.PI/2);
+      ctx.fillStyle='#0b2a20';ctx.beginPath();ctx.ellipse(0,0,10,5.5,0,0,6.283);ctx.fill();ctx.fillStyle='#b48cff';ctx.beginPath();ctx.ellipse(0,0,8.3,3.9,0,0,6.283);ctx.fill();
+      ctx.fillStyle='#e2d2ff';ctx.fillRect(-5,-2.2,5,1.4);ctx.restore();}
+    ctx.globalAlpha=.4+.6*Math.abs(Math.sin(s.t*20));ctx.fillStyle='#ff4d63';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-4,-7);ctx.lineTo(-4,7);ctx.fill();
+    ctx.globalAlpha=.25;ctx.strokeStyle='#ff4d63';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(60+k*60,0);ctx.stroke();ctx.restore();return;}
+  // 박테리오신(단백질 독소 덩어리): 울퉁불퉁한 공 모양 + 뒤로 흐르는 꼬리
+  const ang=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(ang);
+  ctx.globalAlpha=.35;ctx.fillStyle='#ff6b7a';ctx.beginPath();ctx.moveTo(-4,-4);ctx.lineTo(-16,0);ctx.lineTo(-4,4);ctx.fill();ctx.globalAlpha=1;
+  const lob=(r)=>{ctx.beginPath();for(let i=0;i<=10;i++){const a=i/10*6.283+s.t*4,q=r+(i%2?1.3:-.4);ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q);}ctx.fill();};
+  ctx.fillStyle='#0b2a20';lob(7.5);ctx.fillStyle='#ff5f7a';lob(5.5);
+  ctx.fillStyle='#ffd0d8';ctx.beginPath();ctx.arc(-1.5,-2,1.8,0,6.283);ctx.fill();ctx.restore();
+}
+function drawZone(z){
+  ctx.save();
+  if(z.t<z.warn){const a=.25+.35*Math.abs(Math.sin(z.t*14));ctx.strokeStyle=`rgba(80,200,255,${a+.2})`;ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,6.283);ctx.stroke();
+    ctx.fillStyle=`rgba(80,200,255,${a*.35})`;ctx.beginPath();ctx.arc(z.x,z.y,z.r*(z.t/z.warn),0,6.283);ctx.fill();}
+  else{const e=z.t-z.warn,f=e>z.life?Math.max(0,1-(e-z.life)/.3):1;
+    const g=ctx.createRadialGradient(z.x,z.y,2,z.x,z.y,z.r);g.addColorStop(0,`rgba(120,230,255,${.85*f})`);g.addColorStop(1,`rgba(60,170,255,${.55*f})`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,6.283);ctx.fill();
+    ctx.fillStyle=`rgba(255,255,255,${.7*f})`;for(let i=0;i<5;i++){const a=i*1.26+e*2;ctx.beginPath();ctx.arc(z.x+Math.cos(a)*z.r*.55,z.y+Math.sin(a)*z.r*.55,2.5,0,6.283);ctx.fill();}}
+  ctx.restore();
+}
+function drawPhageBody(x,y,sq,al){
+  // T4 파지 모양: 육각형 머리 + 꼬리 + 다리 6개 (착지하면 다리가 눌려요)
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha=al;const k=1-sq*.25,w=1+sq*.2;ctx.scale(w*1.25,k*1.25);
+  const O='#2a0b24';
+  ctx.lineCap='round';
+  for(const sd of [-1,1])for(const [a,b] of [[7,9],[11,6],[4,11]]){ctx.strokeStyle=O;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(sd*a*.7,4+sq*2);ctx.lineTo(sd*a,b-sq*3);ctx.stroke();ctx.strokeStyle='#ffd6f3';ctx.lineWidth=1.8;ctx.stroke();}
+  ctx.fillStyle=O;ctx.fillRect(-3.5,-11,7,15);ctx.fillStyle='#e9a3d6';ctx.fillRect(-2,-10,4,13);
+  ctx.fillStyle=O;ctx.fillRect(-6,-1,12,4);ctx.fillStyle='#ffd6f3';ctx.fillRect(-5,0,10,2);
+  const hy=-19;ctx.fillStyle=O;ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283+Math.PI/6;ctx.lineTo(Math.cos(a)*10.5,hy+Math.sin(a)*10.5);}ctx.fill();
+  ctx.fillStyle='#ff5fd2';ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283+Math.PI/6;ctx.lineTo(Math.cos(a)*8.5,hy+Math.sin(a)*8.5);}ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(-5,hy-3);ctx.lineTo(-1,hy-6);ctx.lineTo(-1,hy-2);ctx.fill();
+  ctx.restore();
+}
+function drawPhageShadow(p){ // 땅 위 그림자 (그림자는 항상 그려서 아래 레이어)
+  ctx.save();
+  if(p.ph==='warn'||p.ph==='drop'){const blink=p.ph==='warn'?.45+.55*Math.abs(Math.sin(p.t*12)):1,u=p.ph==='warn'?p.t/PH_WARN:1;
+    ctx.strokeStyle=`rgba(255,95,210,${blink})`;ctx.lineWidth=2.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(p.tx,p.ty,PH_R+4,0,6.283);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=`rgba(0,0,0,${.15+.35*u})`;ctx.beginPath();ctx.ellipse(p.tx,p.ty,(PH_R)*(.4+.6*u),(PH_R)*(.4+.6*u)*.55,0,0,6.283);ctx.fill();
+    if(p.ph==='warn'){ctx.font="13px Jua";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#2a0b24';ctx.globalAlpha=blink;ctx.strokeText('⚠ 쾅!',p.tx,p.ty-PH_R-10);ctx.fillStyle='#ff9de2';ctx.fillText('⚠ 쾅!',p.tx,p.ty-PH_R-10);}}
+  else{const f=1-(p.fade||0);
+    // 다음 착지 자리 미리 보기
+    if(Math.hypot(p.tx-CX,p.ty-CY)<R+10){const u=Math.min(1,p.t/PH_HOP);ctx.strokeStyle=`rgba(255,95,210,${(.25+.5*u)*f})`;ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(p.tx,p.ty,PH_R,0,6.283);ctx.stroke();ctx.setLineDash([]);}
+    const zz=p.z/34;ctx.fillStyle=`rgba(0,0,0,${(.4-.2*zz)*f})`;ctx.beginPath();ctx.ellipse(p.x,p.y,PH_R*(1-.35*zz),PH_R*.55*(1-.35*zz),0,0,6.283);ctx.fill();}
+  ctx.restore();
+}
+function drawPhage(p){
+  if(p.ph==='warn')return;
+  drawPhageBody(p.x,p.y-p.z,p.sq,1-(p.fade||0));
+}
+function drawBanner(dt){ // 새로운 위협 안내 (화면 위쪽, 2.6초)
+  if(!banner)return;banner.t+=dt;const t=banner.t,L=2.6;if(t>L){banner=null;return;}
+  const a=t<.25?t/.25:t>L-.4?(L-t)/.4:1,sl=t<.25?(1-t/.25)*30:0;
+  ctx.save();ctx.globalAlpha=a;const y=SCY-SR*.62-sl,w=Math.min(W*.86,320);
+  ctx.fillStyle='rgba(11,31,42,.92)';ctx.fillRect(SCX-w/2,y-26,w,52);ctx.strokeStyle=banner.c;ctx.lineWidth=3;ctx.strokeRect(SCX-w/2+1.5,y-24.5,w-3,49);
+  ctx.textAlign='center';ctx.font="19px Jua";ctx.fillStyle=banner.c;ctx.fillText(banner.txt,SCX,y+1);
+  ctx.font="12px Jua";ctx.fillStyle='#cfe8f0';ctx.fillText(banner.sub,SCX,y+18);ctx.restore();
+}
+function drawWbc(w){   // 아메바: 방향 없는 말랑한 몸. 대장균 쪽으로 위족(헛발)이 살짝 부풀어요
+  ctx.save();ctx.translate(w.x,w.y);if(w.sp>0){ctx.globalAlpha=.25+.5*(1-w.sp/.8);const q=.6+.4*(1-w.sp/.8);ctx.scale(q,q);}const st=w.stun>0;if(w.hitT>0){const q=w.hitT/.25;ctx.scale(1+q*.35,1-q*.3);}
+  const dx=me.x-w.x,dy=me.y-w.y,d=Math.hypot(dx,dy)||1,ta=Math.atan2(dy,dx);
+  const rad=(a,o)=>{let df=a-ta;df=Math.atan2(Math.sin(df),Math.cos(df));const pod=st?0:Math.max(0,Math.cos(df))**3*4.5;
+    return w.r+o+pod+Math.sin(a*3+w.t*3.2)*1.8+Math.sin(a*5-w.t*2.1)*1.1;};
+  const blob=o=>{ctx.beginPath();for(let i=0;i<=28;i++){const a=i/28*6.283,r=rad(a,o);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();};
+  ctx.fillStyle='#0b2a20';blob(3);ctx.fillStyle=st?'#d9f7c0':'#d9ccff';blob(0);
+  ctx.fillStyle=st?'#eaffd8':'#ece5ff';ctx.save();ctx.scale(.62,.62);blob(-2);ctx.restore();   // 안쪽 밝은 세포질
+  ctx.fillStyle='#8a6fe0';ctx.beginPath();ctx.arc(-4,4,5,0,6.283);ctx.fill();ctx.fillStyle='#5b43b8';ctx.beginPath();ctx.arc(-4,4,2,0,6.283);ctx.fill();   // 핵
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(6,6,2.2+Math.sin(w.t*2.5)*.6,0,6.283);ctx.fill();   // 수축포
+  if(st){ // 어지러움: X 눈 + 머리 위 빙글빙글 별
+    ctx.strokeStyle='#0b2a20';ctx.lineWidth=1.8;for(const ex of [-5,5]){ctx.beginPath();ctx.moveTo(ex-2,-7);ctx.lineTo(ex+2,-3);ctx.moveTo(ex+2,-7);ctx.lineTo(ex-2,-3);ctx.stroke();}
+    ctx.fillStyle='#a8ff3e';for(let i=0;i<3;i++){const a=w.t*7+i*2.09;ctx.beginPath();ctx.arc(Math.cos(a)*11,-w.r-6+Math.sin(a)*3,2,0,6.283);ctx.fill();}}
+  else{ctx.fillStyle='#0b2a20';ctx.beginPath();ctx.arc(-5+dx/d*2,-5+dy/d*2,2.2,0,6.283);ctx.arc(5+dx/d*2,-5+dy/d*2,2.2,0,6.283);ctx.fill();}
+  ctx.restore();
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;
+  const frozen=state==='pause'||state==='resume',inGame=state==='play'||frozen;
+  if(state==='resume'){const b=Math.ceil(resumeT/.6);resumeT-=dt;const a=Math.ceil(resumeT/.6);
+    if(resumeT<=0){state='play';tone(990,.1,'square',.05);$('pauseBtn').style.visibility='visible';}else if(a!==b)tone(660,.06,'square',.04);}
+  if(state==='play')update(dt);else time+=state==='menu'?dt:0;
+  if(state==='dead'){deadT+=dt;}
+  if(!frozen)for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;}parts=parts.filter(p=>p.t<p.life);
+  if(!frozen){shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);for(const r of rings)r.t+=dt;}rings=rings.filter(r=>r.t<r.life);
+  ctx.fillStyle='#06121a';ctx.fillRect(0,0,W,H);
+  ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake*26,(Math.random()-.5)*shake*26);
+  ctx.save();ctx.translate(SCX,SCY);ctx.scale(S,S);   // ── 게임 세계 그리기 시작
+  drawDish();
+  if(state==='menu'){for(let i=0;i<8;i++){const a=time*.4+i*.8,r=R*(.25+.5*((i*37)%10)/10);drawCell(CX+Math.cos(a+i)*r,CY+Math.sin(a*1.2+i)*r,a*2+i,1);}}
+  else{
+    for(const z of zones)drawZone(z);
+    for(const p of phages)drawPhageShadow(p);
+    for(const r of rings){const u=r.t/r.life;ctx.strokeStyle=`rgba(${r.c},${(1-u)*.7})`;ctx.lineWidth=3*(1-u)+1;ctx.beginPath();ctx.arc(r.x,r.y,r.r0+(r.r1-r.r0)*u,0,6.283);ctx.stroke();}
+    for(const k of kids)drawCell(k.x,k.y,k.a,.8,Math.max(0,1-k.t/.55)*.6);
+    if(sugar&&inGame)drawSugar(sugar);
+    if(item&&inGame)drawItem(item);
+    if(inGame){if(!(inv>0&&Math.floor(inv*12)%2))drawCell(me.x,me.y,me.a,1);drawMeFx();}
+    for(const w of wbcs)drawWbc(w);
+    for(const s of shots)drawShot(s);
+    for(const p of phages)drawPhage(p);
+    if(pulse){const pr=pulse.t*620,a=Math.max(0,1-pulse.t/.75);ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,6.283);ctx.clip();
+      ctx.strokeStyle=`rgba(240,120,20,${a})`;ctx.lineWidth=14*a+2;ctx.beginPath();ctx.arc(pulse.x,pulse.y,pr,0,6.283);ctx.stroke();
+      ctx.strokeStyle=`rgba(255,255,255,${a*.8})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(pulse.x,pulse.y,Math.max(0,pr-10),0,6.283);ctx.stroke();
+      ctx.fillStyle=`rgba(255,179,71,${a*.12})`;ctx.beginPath();ctx.arc(pulse.x,pulse.y,pr,0,6.283);ctx.fill();ctx.restore();}
+  }
+  for(const p of parts){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4);}ctx.globalAlpha=1;
+  for(const f of floats){ctx.globalAlpha=Math.max(0,1-f.t/.75);ctx.font="15px Jua";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0b1f2a';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.txt,f.x,f.y);}ctx.globalAlpha=1;
+  ctx.restore();   // ── 게임 세계 끝
+  if(inGame){ // 조이스틱
+    ctx.save();
+    const on=joy.id!==null,st=readStick(),act=on||st.x||st.y;
+    const idleA=on?1:.5;ctx.globalAlpha=idleA;   /* 안 누를 땐 옅은 '여기에 엄지를 두세요' 표시, 누르면 손가락 자리에 또렷하게 */
+    if(state==='resume'&&!on){ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#8fd8c8';ctx.font="14px Jua";ctx.textAlign='center';ctx.textBaseline='top';
+      ctx.fillText('화면 아무 데나 누른 채 끌어서 움직여요',JX,JY+JR+16);ctx.restore();}
+    const BX=on?joy.bx:JX,BY=on?joy.by:JY;   // 누르면 받침이 손가락 자리로 옮겨 가요
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(BX,BY+4,JR+8,0,6.283);ctx.fill();
+    ctx.fillStyle='#10303c';ctx.strokeStyle='#2c6a7c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(BX,BY,JR+6,0,6.283);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(143,216,200,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(BX-JR*.6,BY);ctx.lineTo(BX+JR*.6,BY);ctx.moveTo(BX,BY-JR*.6);ctx.lineTo(BX,BY+JR*.6);ctx.stroke();
+    if(ctlMode==='dir8'){ctx.fillStyle='rgba(143,216,200,.35)';for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.arc(BX+Math.cos(a)*(JR+1),BY+Math.sin(a)*(JR+1),2.2,0,6.283);ctx.fill();}}
+    let kx=JX+st.x*JR*.62,ky=JY+st.y*JR*.62;
+    if(on){ // 손가락 위치 기준으로 그려요 (중심이 따라오는 것도 보여요)
+      const bx=joy.bx,by=joy.by;ctx.strokeStyle='rgba(198,255,107,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,JR*FOLLOW,0,6.283);ctx.stroke();kx=bx+(ctlMode==='dir8'?st.x*JR*.5:(joy.kx||0));ky=by+(ctlMode==='dir8'?st.y*JR*.5:(joy.ky||0));}
+    ctx.fillStyle='#0b1f2a';ctx.beginPath();ctx.arc(kx,ky+3,JR*.48,0,6.283);ctx.fill();
+    ctx.fillStyle=act?'#c6ff6b':'#8fd8c8';ctx.beginPath();ctx.arc(kx,ky,JR*.45,0,6.283);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(kx-JR*.14,ky-JR*.16,JR*.13,0,6.283);ctx.fill();
+    ctx.restore();}
+  if(inGame)drawBanner(frozen?0:dt);
+  if(state==='resume'){const n=Math.ceil(resumeT/.6),u=1-(resumeT%.6)/.6;ctx.save();ctx.fillStyle='rgba(4,12,18,.35)';ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(64*(1.25-.25*u))}px 'Press Start 2P'`;ctx.globalAlpha=1-u*.4;
+    ctx.lineWidth=10;ctx.strokeStyle='#0b1f2a';ctx.strokeText(n,SCX,SCY);ctx.fillStyle='#c6ff6b';ctx.fillText(n,SCX,SCY);ctx.restore();}
+  if(flash>0){ctx.fillStyle=pulse?`rgba(255,179,71,${flash*.7})`:`rgba(198,255,107,${flash*.6})`;ctx.fillRect(0,0,W,H);}
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+/* ---------- 랭킹 ----------
+   입장: 학번+이름(비밀번호 없음)이 이 게임의 명단(/ecoli/roster)에 있어야 시작할 수 있어요.
+   시작·끝 시각을 서버 시계로 남기고(/ecoli/runs), 죽은 뒤 '랭킹 등록'을 누르면 그 판 기록이 /ecoli/scores 에 올라가요.
+   한 판에 한 번만 등록돼요. 서버 규칙이 실제 플레이 시간에 비해 너무 큰 점수는 막아요. */
+const DB=((window.COWRUN_CONFIG||{}).databaseURL||'').replace(/\/+$/,'');
+const NS=DB+'/ecoli';
+let WHO=null,whoInput='',checking=false,lastRes=null,best=0;
+try{best=+localStorage.getItem('ecBest')||0;}catch(_){}
+let AUD={idP:null,d0:0,p0:0,pz:0,pzStart:0};
+function runStart(){
+  AUD={idP:null,d0:Date.now(),p0:performance.now(),pz:0,pzStart:0};
+  if(!DB)return;
+  AUD.idP=fetch(NS+'/runs.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:{'.sv':'timestamp'}})})
+    .then(r=>r.ok?r.json():null).then(j=>j&&j.name||null).catch(()=>null);
+}
+function runEnd(){
+  if(AUD.pzStart){AUD.pz+=Date.now()-AUD.pzStart;AUD.pzStart=0;}
+  AUD.real=Date.now()-AUD.d0;AUD.perf=performance.now()-AUD.p0;
+  const p=AUD.idP;if(!p)return;
+  AUD.endP=p.then(id=>id?fetch(NS+'/runs/'+id+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:{'.sv':'timestamp'}})}).then(r=>r.ok?id:null):null).catch(()=>null);
+}
+function nickWarn(t){const l=$('nLabel');l.textContent=t;l.className='nlabel warn';}
+function matchName(obj,raw){if(!obj||typeof obj!=='object')return null;const ks=Object.keys(obj).filter(k=>obj[k]===true);
+  return ks.find(k=>k===raw)||ks.find(k=>k.toLowerCase()===raw.toLowerCase())||null;}
+async function verifyNick(v){
+  const t=v.replace(/\s+/g,''),m=t.match(/^(\d{5})(.+)$/);
+  if(!m){nickWarn('학번 5자리와 이름을 붙여서 적어 주세요. 예: 30215홍길동');return null;}
+  if(!DB)return {sid:m[1],nm:m[2]};   // 서버 설정이 없는 미리보기에서는 확인을 건너뛰어요
+  let obj;
+  try{const r=await fetch(NS+'/roster/'+m[1]+'.json');if(!r.ok)throw 0;obj=await r.json();}
+  catch(e){nickWarn('인터넷 연결을 확인하고 다시 눌러 주세요.');return null;}
+  if(!obj){nickWarn('명단에 없는 학번이에요. 학번을 다시 확인해 주세요.');return null;}
+  const nm=matchName(obj,m[2]);
+  if(!nm){nickWarn('학번과 이름이 맞지 않아요. 다시 확인해 주세요.');return null;}
+  return {sid:m[1],nm};
+}
+/* ---------- 반 잠금 (DNA 계단·오델로와 같은 방식) ----------
+   /gate/ecoli/<반 3자리> 가 true인 반만 시작할 수 있어요. 000반(테스트 계정)은 항상 열려 있어요.
+   00000·00002 계정은 메뉴의 '반 잠금 관리'로 반을 열고 닫아요. 비밀번호는 묻지 않고,
+   이 기기에서 DNA 계단이나 바이러스 오델로에 그 계정으로 로그인해 둔 정보를 그대로 써요(서버 규칙이 그 계정만 쓰기를 허락해요). */
+const GAME='ecoli',GATE_ADMINS=['00000','00002'];let GATE={},gateClasses=null;
+const clsOf=id=>String(id).slice(0,3);
+async function gateOpen(sid){if(!DB||clsOf(sid)==='000')return true;try{const r=await fetch(DB+'/gate/'+GAME+'/'+clsOf(sid)+'.json');if(!r.ok)return null;return (await r.json())===true;}catch(e){return null;}}
+async function adminToken(){
+  let a=null;try{a=JSON.parse(localStorage.getItem('voAuth')||'null');}catch(e){}
+  if(!a||!a.refresh||!GATE_ADMINS.includes(a.id))return null;
+  const key=(window.COWRUN_CONFIG||{}).apiKey;if(!key)return null;
+  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
+  const j=await r.json().catch(()=>({}));return r.ok&&j.id_token?{tok:j.id_token,id:a.id}:null;
+}
+async function loadGateClasses(){
+  const cand=[];for(let g=1;g<=3;g++)for(let c=1;c<=20;c++)cand.push(String(g)+String(c).padStart(2,'0'));
+  const found=new Set(Object.keys(GATE).filter(k=>/^\d{3}$/.test(k)&&k!=='000'));
+  await Promise.all(cand.map(async k=>{for(const n of ['01','02','03']){try{const r=await fetch(NS+'/roster/'+k+n+'.json');if(r.ok&&await r.json()){found.add(k);return;}}catch(e){}}}));
+  gateClasses=[...found].sort();
+}
+function drawGate(){
+  const L=$('gList');L.innerHTML='';
+  if(!gateClasses||!gateClasses.length){L.innerHTML='<div class="gnote" style="grid-column:1/-1">박테리아 러시 명단에 반이 없어요. 랭킹 페이지 관리자 모드에서 명단을 먼저 올려 주세요.</div>';return;}
+  for(const k of gateClasses){const on=GATE[k]===true,b=document.createElement('button');b.className='gb'+(on?' on':'');
+    b.innerHTML=`${k[0]}-${+k.slice(1)}<small>${on?'열림':'잠김'}</small>`;b.onclick=()=>gateSet([k],!on,b);L.appendChild(b);}
+}
+async function gateSet(keys,val,btn){
+  $('gErr').textContent='';if(btn)btn.disabled=true;
+  try{const A=await adminToken();
+    if(!A){$('gErr').innerHTML='이 기기에서는 바꿀 수 없어요.<br>DNA 계단이나 바이러스 오델로에 <b>00000</b> 또는 <b>00002</b> 계정으로 한 번 로그인한 뒤 다시 와 주세요.';if(btn)btn.disabled=false;return;}
+    await Promise.all(keys.map(async k=>{const r=await fetch(DB+'/gate/'+GAME+'/'+k+'.json?auth='+encodeURIComponent(A.tok),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status);GATE[k]=val;}));
+    drawGate();
+  }catch(e){$('gErr').textContent='바꾸지 못했어요. ('+String(e.message||e)+')';if(btn)btn.disabled=false;}
+}
+async function openGateScr(){
+  $('gateScr').classList.add('show');$('gErr').textContent='';$('gList').innerHTML='<div class="gnote" style="grid-column:1/-1">반 목록을 불러오는 중…</div>';
+  try{const r=await fetch(DB+'/gate/'+GAME+'.json');GATE=(r.ok&&await r.json())||{};}catch(e){GATE={};}
+  if(!gateClasses)await loadGateClasses();drawGate();
+}
+function gateBtnShow(){const v=($('nick').value||'').replace(/\s+/g,'');$('gateBtn').style.display=DB&&GATE_ADMINS.some(a=>v.startsWith(a))?'block':'none';}
+async function startGame(){
+  audio();
+  const nv=($('nick').value||'').trim();
+  if(!nv){nickWarn('학번+이름을 먼저 적어 주세요!');$('nick').focus();return;}
+  if(!WHO||whoInput!==nv){
+    if(checking)return;checking=true;const b=$('startBtn');b.disabled=true;b.textContent='확인 중…';
+    const w=await verifyNick(nv);checking=false;b.disabled=false;b.textContent='시작하기';
+    if(!w)return;WHO=w;whoInput=nv;
+  }
+  if(DB){const b=$('startBtn');b.disabled=true;const op=await gateOpen(WHO.sid);b.disabled=false;
+    if(op===null){nickWarn('인터넷 연결을 확인하고 다시 눌러 주세요.');return;}
+    if(!op){nickWarn('지금은 우리 반 수업 시간이 아니에요. 선생님이 열어 주시면 할 수 있어요.');return;}}
+  $('nLabel').textContent='학번+이름을 적고 시작하세요';$('nLabel').className='nlabel';
+  try{localStorage.setItem('ecNick',WHO.sid+WHO.nm);}catch(_){}
+  $('nick').blur();start();
+}
+function showBest(){$('bestLine').textContent=best?`내 최고 점수: ${best.toLocaleString()}점`:'';}
+function overRank(){ // 결과 화면: 기록 정리 + 랭킹 등록 버튼
+  const sc=Math.floor(score);
+  lastRes={name:WHO?WHO.sid+WHO.nm:'',sid:WHO?WHO.sid:'',nm:WHO?WHO.nm:'',score:sc,gen,time:Math.round(time),
+    pz:Math.round(AUD.pz/1000),rt:Math.round((AUD.real||0)/1000),dr:AUD.real>0?Math.round(AUD.perf/AUD.real*1000)/1000:1,ctl:ctlMode==='dir8'?8:0};
+  const isNew=sc>best;if(isNew){best=sc;try{localStorage.setItem('ecBest',best);}catch(_){}}
+  $('oBest').innerHTML=isNew&&sc>0?'<span style="color:#ffd23f">신기록!</span> 내 최고 점수: '+best.toLocaleString()+'점':'내 최고 점수: '+best.toLocaleString()+'점';
+  const b=$('rankBtn');$('rankMsg').textContent='';
+  if(DB&&WHO){b.style.display='block';b.disabled=false;b.textContent='랭킹 등록';}else b.style.display='none';
+}
+$('rankBtn').onclick=async()=>{
+  const b=$('rankBtn');if(!lastRes||b.disabled)return;
+  b.disabled=true;b.textContent='등록 중…';
+  try{
+    const id=AUD.endP?await AUD.endP:null;
+    if(!id){b.textContent='등록할 수 없어요';$('rankMsg').textContent='게임을 시작할 때 서버에 연결되지 않았어요. 인터넷을 확인하고 한 판 더 해 주세요.';return;}
+    const r=await fetch(NS+'/scores/'+id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({at:{'.sv':'timestamp'},run:id},lastRes))});
+    if(!r.ok)throw new Error(r.status);
+    b.textContent='등록 완료!';$('rankMsg').textContent=lastRes.name+' · '+lastRes.score.toLocaleString()+'점이 랭킹에 올라갔어요.';lastRes=null;
+  }catch(e){b.disabled=false;b.textContent='랭킹 등록';$('rankMsg').textContent='등록에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';}
+};
+if(!DB){$('rankLink1').style.display='none';$('rankLink2').style.display='none';}
+/* 게임 방법 화면: 아이템 아이콘은 게임 속 캡슐 그림을 그대로 그려요 */
+function drawHowIcons(){document.querySelectorAll('#howScr canvas[data-k]').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(1.7,0,0,1.7,c.width/2,c.height/2);drawItem({k:c.dataset.k,x:0,y:0,t:.3},g);});}
+$('howBtn').onclick=()=>{drawHowIcons();$('howScr').classList.add('show');};
+$('howClose').onclick=()=>$('howScr').classList.remove('show');
+$('gateBtn').onclick=openGateScr;$('gateClose').onclick=()=>$('gateScr').classList.remove('show');
+$('gAllOff').onclick=()=>{const b=$('gAllOff');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 모두 잠글까요?';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 잠그기';},3000);return;}
+  delete b.dataset.arm;b.textContent='모두 잠그기';const on=Object.keys(GATE).filter(k=>GATE[k]===true);if(on.length)gateSet(on,false);};
+$('nick').addEventListener('input',gateBtnShow);
+try{const n=localStorage.getItem('ecNick');if(n)$('nick').value=n;}catch(_){}gateBtnShow();
+$('nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')startGame();});
+$('nick').addEventListener('keyup',e=>e.stopPropagation());
+showBest();
+$('startBtn').onclick=startGame;
+document.querySelectorAll('.ctlsel button').forEach(b=>b.onclick=()=>setCtl(b.dataset.m));setCtl(ctlMode);
+$('againBtn').onclick=start;
+$('pauseBtn').onclick=e=>{e.stopPropagation();pauseGame();};
+$('resumeBtn').onclick=resumeGame;$('quitBtn').onclick=quitGame;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
+addEventListener('blur',()=>pauseGame());
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(state==='play'||state==='resume')pauseGame();else if(state==='pause')resumeGame();}});
+$('homeBtn').onclick=()=>{state='menu';$('over').classList.remove('show');$('menu').classList.add('show');showBest();};
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(state!=='play'&&state!=='resume'&&e.target.closest&&e.target.closest('.scr'))return;e.preventDefault();},{passive:false});   // 게임 중에는 화면이 밀리지 않게, 메뉴는 스크롤 가능
+</script>
+</body>
+</html>
