@@ -67,8 +67,8 @@ h1{font-size:46px;margin:0;font-weight:400;color:#fff;text-shadow:3px 0 0 #0b1f2
 @media (max-height:620px){.panel.mecard{margin-top:14px;padding:14px 8px 8px}.mecard canvas{width:96px;height:80px}.mest{line-height:1.5}.menm{font-size:14px}#menu .big{margin:10px 0 6px}#menu .labbtn{margin-top:8px}#menu .mrow{margin-top:8px}}
 .mb.labbtn{background:#3a2a5a;box-shadow:inset -4px -4px 0 #24183a,inset 4px 4px 0 #5a4a8a,0 4px 0 #0b1f2a}
 .coin{display:inline-flex;align-items:center;gap:5px;font-weight:400;color:#ffd23f;font-family:inherit;font-size:16px}
-.coin::before{content:'';width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd23f 45%,#c98a12);box-shadow:0 0 0 2px #0b1f2a}
-.panel.lab{padding:20px 10px 10px}
+.coin::before{content:'G';display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 50%,#d99a14);box-shadow:0 0 0 2px #0b1f2a,inset 0 0 0 1.5px #b07808;font:900 10px/1 Arial,'Helvetica Neue',sans-serif;color:#8a5a00;text-shadow:0 1px 0 #fff3b0}   /* 금화: 가운데 G */
+.panel.lab{padding:20px 10px 10px}.labtop .coin{color:#ffd23f}
 .labtop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8fd8c8;margin:0 2px 8px;gap:6px;word-break:keep-all}
 .sk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:#0b1f2a;border:2px solid #1f4a5a;padding:6px 8px;margin-bottom:5px}
 .sk .nm{font-size:15px;color:#fff}.sk .nm small{font-size:11px;color:#8fd8c8;margin-left:4px}
@@ -312,7 +312,7 @@ let phages=[],tPhage=0,banner=null,rings=[],seenPhage=false;
 const COST=[500,1500,4000,9000,20000],COST_SUM=[0,500,2000,6000,15000,35000];
 const SK=[
   {k:'spd',  n:'편모 강화',   d:'이동 속도',            v:[0,.04,.08,.12,.16,.2], f:x=>'+'+Math.round(x*100)+'%'},
-  {k:'grab', n:'포도당 수송체', d:'설탕을 끌어오는 거리',   v:[0,28,34,40,46,52],      f:(x,l)=>l?l+'단계':'없음'},
+  {k:'grab', n:'포도당 수송체', d:'설탕을 끌어오는 거리',   v:[0,34,40,46,52,58],      f:(x,l)=>l?l+'단계':'없음'},
   {k:'dur',  n:'아이템 강화', d:'독소·아밀레이스 지속 시간',  v:[0,.2,.4,.6,.8,1],       f:x=>'+'+Math.round(x*100)+'%'},
   {k:'freq', n:'아이템 감지', d:'아이템이 나오는 간격',   v:[0,.1,.2,.3,.4,.5],    f:x=>'-'+Math.round(x*100)+'%'},
   {k:'econ', n:'인슐린 판매', d:'얻는 골드',            v:[0,.05,.12,.22,.35,.5],     f:x=>'+'+Math.round(x*100)+'%'},
