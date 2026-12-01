@@ -128,7 +128,11 @@ let data={},token=null,admin=false,editing=null,wipeArmed=false,suspectOnly=fals
 /* ---- 전교 / 반별 ---- */
 function updClasses(rows){const set=[...new Set(rows.map(r=>String(r.sid||'').slice(0,3)).filter(k=>/^[1-9][0-9]{2}$/.test(k)))].sort();const key=set.join(',');
   if(key===clsKnown)return;clsKnown=key;const S=$('clsSel');S.innerHTML='<option value="">반별 보기</option>'+set.map(k=>`<option value="${k}">${k[0]}학년 ${+k.slice(1)}반</option>`).join('');S.value=cls;}
-function setCls(v){cls=v;$('tAll').classList.toggle('on',!v);$('clsSel').classList.toggle('on',!!v);$('clsSel').value=v;
+/* 반별 보기: 실시간 목록은 전교 상위 기록만 받아서, 반을 고르면 그 반 기록을 전부 따로 불러와 합쳐요 */
+let clsT=0;
+async function loadCls(c){if(!DB||!c)return;try{const r=await fetch(DB+NS+'/scores.json?orderBy=%22sid%22&startAt=%22'+c+'%22&endAt=%22'+c+'%EF%A3%BF%22');if(!r.ok)return;const d=await r.json()||{};
+  if(cls!==c)return;Object.assign(data,d);render(true);}catch(e){}}
+function setCls(v){cls=v;clearInterval(clsT);if(v){loadCls(v);clsT=setInterval(()=>loadCls(cls),20000);}$('tAll').classList.toggle('on',!v);$('clsSel').classList.toggle('on',!!v);$('clsSel').value=v;
   $('tagLine').textContent=v?`RANKING · ${v[0]}-${+v.slice(1)} TOP 20`:'RANKING · TOP 20';render(true);}
 
 function fmt(n){return Math.floor(n||0).toLocaleString('ko-KR');}
@@ -168,7 +172,7 @@ function render(force){
   updClasses(rows);
   if(cls)rows=rows.filter(r=>String(r.sid||'').slice(0,3)===cls);
   if(!admin){rows=rows.filter(r=>String(r.sid||'').slice(0,3)!=='000');   // 테스트 계정(000반)은 공개 랭킹에서 빼요
-    const seen=new Set();rows=rows.filter(r=>{const k=String(r.sid||r.name);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,20);}
+    const seen=new Set();rows=rows.filter(r=>{const k=String(r.sid||r.name);if(seen.has(k))return false;seen.add(k);return true;});if(!cls)rows=rows.slice(0,20);}   // 전교는 20명, 반별은 반 전체
   else{rows.forEach(r=>r._a=audit(r));$('auditSum').textContent=`의심 ${rows.filter(r=>r._a.lv===2).length}건 · 확인 필요 ${rows.filter(r=>r._a.lv===1).length}건`;if(suspectOnly)rows=rows.filter(r=>r._a.lv>=1);}
   list.textContent='';
   if(!rows.length){list.appendChild(el('div','empty',!DB?'config.js에 Firebase 주소가 아직 없어요.':cls?`${cls[0]}학년 ${+cls.slice(1)}반은 아직 등록된 기록이 없어요.`:'아직 등록된 기록이 없어요. 첫 번째 주인공이 되어 보세요!'));return;}
