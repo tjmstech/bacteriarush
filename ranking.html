@@ -105,6 +105,7 @@ button,input{font-family:var(--f)}
         <div id="pwRes"></div>
       </details>
       <div style="margin-top:8px">
+        <button class="b" id="dedupBtn">학생별 최고 기록 하나만 남기기</button>
         <button class="b red" id="wipeBtn">전체 기록 삭제</button>
         <button class="b gray" id="logoutBtn">관리자 모드 끄기</button>
       </div>
@@ -288,6 +289,22 @@ $('tAll').onclick=()=>setCls('');$('clsSel').onchange=e=>setCls(e.target.value);
 $('suspBtn').onclick=()=>{suspectOnly=!suspectOnly;$('suspBtn').textContent=suspectOnly?'전체 기록 보기':'의심 기록만 보기';render(true);};
 $('logoutBtn').onclick=()=>{token=null;admin=false;editing=null;wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';
   $('adminBar').style.display='none';$('admBtn').style.display='inline-block';document.body.classList.remove('admin');render();};
+/* 예전 방식(판마다 한 줄)으로 쌓인 기록 정리: 학생마다 가장 높은 기록 하나만 '학번' 칸으로 옮기고 나머지는 지워요 */
+let dedupArm=0;
+$('dedupBtn').onclick=async()=>{
+  const B=$('dedupBtn');if(Date.now()-dedupArm>4000){dedupArm=Date.now();B.textContent='한 번 더 누르면 정리해요';setTimeout(()=>{if(Date.now()-dedupArm>=4000)B.textContent='학생별 최고 기록 하나만 남기기';},4100);return;}
+  dedupArm=0;B.disabled=true;B.textContent='정리 중…';
+  try{const r=await call('GET','/scores.json');const all=await r.json()||{};
+    const best={};for(const k in all){const x=all[k];if(!x||typeof x.score!=='number'||!/^\d{5}$/.test(String(x.sid||'')))continue;
+      const b=best[x.sid];if(!b||x.score>b.x.score||(x.score===b.x.score&&(x.at||0)<(b.x.at||0)))best[x.sid]={k,x};}
+    const up={};let del=0;
+    for(const k in all){const x=all[k];const keep=x&&best[x.sid]&&best[x.sid].k===k;if(k!==(x&&x.sid)||!keep){up[k]=null;del++;}}
+    for(const sid in best)up[sid]=best[sid].x;
+    if(Object.keys(up).length)await call('PATCH','/scores.json',up);
+    B.textContent=`정리 완료! (학생 ${Object.keys(best).length}명 · 기록 ${Object.keys(all).length}줄 → ${Object.keys(best).length}줄)`;}
+  catch(e){B.textContent='정리 실패';}
+  finally{B.disabled=false;setTimeout(()=>{B.textContent='학생별 최고 기록 하나만 남기기';},5000);}
+};
 $('wipeBtn').onclick=async()=>{
   if(!wipeArmed){wipeArmed=true;$('wipeBtn').textContent='정말 전부 삭제? 한 번 더 누르면 삭제';setTimeout(()=>{wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';},4000);return;}
   wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';

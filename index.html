@@ -956,7 +956,16 @@ function overRank(){ // 결과 화면: 기록 정리 + 랭킹 등록 버튼
   const isNew=sc>best;if(isNew){best=sc;try{localStorage.setItem('ecBest',best);}catch(_){}}
   $('oBest').innerHTML=isNew&&sc>0?'<span style="color:#ffd23f">신기록!</span> 내 최고 점수: '+best.toLocaleString()+'점':'내 최고 점수: '+best.toLocaleString()+'점';
   const b=$('rankBtn');$('rankMsg').textContent='';
-  if(DB&&WHO){b.style.display='block';b.disabled=false;b.textContent='랭킹 등록';}else b.style.display='none';
+  if(!(DB&&WHO)){b.style.display='none';return;}
+  /* 랭킹 등록은 '서버에 등록된 내 랭킹 기록'보다 높을 때만 (기기에 남은 최고 점수가 아니라서, 등록을 깜빡한 판이 있어도 랭킹 기록만 넘으면 돼요) */
+  b.style.display='block';b.disabled=true;b.textContent='확인 중…';const mine=lastRes;
+  myRankBest().then(rb=>{if(lastRes!==mine)return;
+    if(rb!=null&&sc<=rb){b.disabled=true;b.textContent='랭킹 등록';$('rankMsg').textContent=`내 랭킹 기록(${rb.toLocaleString()}점)보다 높아야 등록돼요.`;}
+    else{b.disabled=false;b.textContent='랭킹 등록';}});
+}
+async function myRankBest(){   // 랭킹에 올라가 있는 내 기록 중 가장 높은 점수 (없으면 null)
+  try{const r=await fetch(NS+'/scores.json?orderBy=%22sid%22&equalTo=%22'+WHO.sid+'%22');if(!r.ok)return null;const d=await r.json()||{};
+    let m=null;Object.values(d).forEach(x=>{if(x&&x.sid===WHO.sid&&typeof x.score==='number'&&(m===null||x.score>m))m=x.score;});return m;}catch(e){return null;}
 }
 $('rankBtn').onclick=async()=>{
   const b=$('rankBtn');if(!lastRes||b.disabled)return;
@@ -965,7 +974,8 @@ $('rankBtn').onclick=async()=>{
     const id=AUD.endP?await AUD.endP:null;
     if(!id){b.textContent='등록할 수 없어요';$('rankMsg').textContent='게임을 시작할 때 서버에 연결되지 않았어요. 인터넷을 확인하고 한 판 더 해 주세요.';return;}
     const tk=await token();
-    const r=await fetch(NS+'/scores/'+id+'.json?auth='+encodeURIComponent(tk),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({at:{'.sv':'timestamp'},run:id,cls:clsOf(lastRes.sid)},lastRes))});
+    const r=await fetch(NS+'/scores/'+lastRes.sid+'.json?auth='+encodeURIComponent(tk),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({at:{'.sv':'timestamp'},run:id,cls:clsOf(lastRes.sid)},lastRes))});
+    if(r.status===401||r.status===403){const rb=await myRankBest();b.textContent='등록할 수 없어요';$('rankMsg').textContent=rb!=null&&lastRes.score<=rb?`내 랭킹 기록(${rb.toLocaleString()}점)보다 높아야 등록돼요.`:'서버가 기록을 받지 않았어요. 반 잠금이 풀려 있는지 확인해 주세요.';return;}
     if(!r.ok)throw new Error(r.status);
     b.textContent='등록 완료!';$('rankMsg').textContent=lastRes.name+' · '+lastRes.score.toLocaleString()+'점이 랭킹에 올라갔어요.';lastRes=null;meAt=0;
   }catch(e){b.disabled=false;b.textContent='랭킹 등록';$('rankMsg').textContent='등록에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';}
