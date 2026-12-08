@@ -139,7 +139,11 @@ const DB=(C.databaseURL||'').replace(/\/+$/,'');
 const NS='/ecoli';
 let data={},token=null,admin=false,editing=null,wipeArmed=false,suspectOnly=false,cls='',clsKnown='';
 /* ---- 전교 / 반별 ---- */
-function updClasses(rows){const set=[...new Set(rows.map(r=>String(r.sid||'').slice(0,3)).filter(k=>/^[1-9][0-9]{2}$/.test(k)))].sort();const key=set.join(',');
+/* 반 목록은 실시간 목록(전교 상위 300개)만이 아니라, 기록이 있는 모든 학번에서 만들어요 */
+let allCls=new Set();
+async function loadAllCls(){if(!DB)return;try{const r=await fetch(DB+NS+'/scores.json?shallow=true');if(!r.ok)return;const d=await r.json()||{};
+  allCls=new Set(Object.keys(d).map(k=>k.slice(0,3)));render(true);}catch(e){}}
+function updClasses(rows){const set=[...new Set(rows.map(r=>String(r.sid||'').slice(0,3)).concat([...allCls]).filter(k=>/^[1-9][0-9]{2}$/.test(k)))].sort();const key=set.join(',');
   if(key===clsKnown)return;clsKnown=key;const S=$('clsSel');S.innerHTML='<option value="">반별 보기</option>'+set.map(k=>`<option value="${k}">${k[0]}학년 ${+k.slice(1)}반</option>`).join('');S.value=cls;}
 /* 반별 보기: 실시간 목록은 전교 상위 기록만 받아서, 반을 고르면 그 반 기록을 전부 따로 불러와 합쳐요 */
 let clsT=0;
@@ -285,6 +289,7 @@ $('gateBox').addEventListener('toggle',()=>{if($('gateBox').open)gLoad();});
 $('gReload').onclick=()=>{gClasses=null;gLoad();};
 $('gAllOff').onclick=()=>{const b=$('gAllOff');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 모두 잠글까요?';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 잠그기';},3000);return;}
   delete b.dataset.arm;b.textContent='모두 잠그기';const on=Object.keys(GATE).filter(k=>GATE[k]===true);if(on.length)gSet(on,false);};
+loadAllCls();setInterval(loadAllCls,60000);
 $('tAll').onclick=()=>setCls('');$('clsSel').onchange=e=>setCls(e.target.value);
 $('suspBtn').onclick=()=>{suspectOnly=!suspectOnly;$('suspBtn').textContent=suspectOnly?'전체 기록 보기':'의심 기록만 보기';render(true);};
 $('logoutBtn').onclick=()=>{token=null;admin=false;editing=null;wipeArmed=false;$('wipeBtn').textContent='전체 기록 삭제';
